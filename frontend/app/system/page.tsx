@@ -53,6 +53,13 @@ function CapabilityMatrix({ status }: { status: SystemStatus }) {
     if (!ready) return "需配置";
     return component.status === "configured" ? "已配置" : "可用";
   };
+  const componentForCapability = (name: string): ComponentStatus | null => {
+    if (name === "真实问答") return status.llm;
+    if (name === "语义检索与 RAG 引用") return status.embedding;
+    if (name === "图片 OCR / 视觉描述") return status.ocr;
+    if (name === "音频/视频转写") return status.transcription;
+    return null;
+  };
   const items = [
     { name: "文档上传、解析与学习档案", group: "可直接使用", ready: status.db.ok, note: "依赖本地 SQLite；txt/md/pdf 解析不需要付费模型。" },
     { name: "任务中心、重试和取消", group: "需要本地服务", ready: status.redis.ok && status.worker.ok, note: "需要 Redis 和 Worker；没有 Worker 时仍可看到任务记录。" },
@@ -77,10 +84,17 @@ function CapabilityMatrix({ status }: { status: SystemStatus }) {
               .filter((item) => item.group === group)
               .map((item) => (
                 <div className="stack compact" key={item.name}>
+                  {(() => {
+                    const component = componentForCapability(item.name);
+                    const badgeStatus = item.ready ? component?.status || "ready" : "pending";
+                    const badgeLabel = component ? capabilityLabel(item.ready, component) : item.ready ? "可用" : "需配置";
+                    return (
                   <div className="row between">
                     <strong>{item.name}</strong>
-                    <StatusBadge status={item.ready ? (item.name === "真实问答" ? status.llm.status : item.name === "语义检索与 RAG 引用" ? status.embedding.status : "ready") : "pending"} label={item.name === "真实问答" ? capabilityLabel(item.ready, status.llm) : item.name === "语义检索与 RAG 引用" ? capabilityLabel(item.ready, status.embedding) : item.ready ? "可用" : "需配置"} />
+                    <StatusBadge status={badgeStatus} label={badgeLabel} />
                   </div>
+                    );
+                  })()}
                   <p className="muted">{item.note}</p>
                 </div>
               ))}
