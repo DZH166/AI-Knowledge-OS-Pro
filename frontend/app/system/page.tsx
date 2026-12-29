@@ -23,14 +23,15 @@ function summarizeDetailValue(value: unknown) {
 }
 
 function StatusCard({ title, status, action, busy = false }: { title: string; status: ComponentStatus; action?: () => void; busy?: boolean }) {
+  const isConfiguredOnly = status.status === "configured";
   return (
     <article className="card stack">
       <div className="row between">
         <h3>{title}</h3>
-        <StatusBadge status={status.ok ? "ready" : status.status} label={status.ok ? "正常" : "需要处理"} />
+        <StatusBadge status={status.ok ? (isConfiguredOnly ? "configured" : "ready") : status.status} label={isConfiguredOnly ? "已配置" : status.ok ? "正常" : "需要处理"} />
       </div>
       <p>{status.message}</p>
-      <p className="muted">{status.ok ? "相关功能可以使用。" : "可能影响上传、检索、任务处理或问答，请按提示修复。"}</p>
+      <p className="muted">{isConfiguredOnly ? "配置已读取，点击重新检测确认真实调用。" : status.ok ? "相关功能可以使用。" : "可能影响上传、检索、任务处理或问答，请按提示修复。"}</p>
       {action && (
         <button className="button secondary small" disabled={busy} onClick={action} type="button">
           {busy ? <ButtonLoading label="检测中" /> : <><RefreshCw size={14} />重新检测</>}
@@ -48,6 +49,10 @@ function StatusCard({ title, status, action, busy = false }: { title: string; st
 }
 
 function CapabilityMatrix({ status }: { status: SystemStatus }) {
+  const capabilityLabel = (ready: boolean, component: ComponentStatus) => {
+    if (!ready) return "需配置";
+    return component.status === "configured" ? "已配置" : "可用";
+  };
   const items = [
     { name: "文档上传、解析与学习档案", group: "可直接使用", ready: status.db.ok, note: "依赖本地 SQLite；txt/md/pdf 解析不需要付费模型。" },
     { name: "任务中心、重试和取消", group: "需要本地服务", ready: status.redis.ok && status.worker.ok, note: "需要 Redis 和 Worker；没有 Worker 时仍可看到任务记录。" },
@@ -74,7 +79,7 @@ function CapabilityMatrix({ status }: { status: SystemStatus }) {
                 <div className="stack compact" key={item.name}>
                   <div className="row between">
                     <strong>{item.name}</strong>
-                    <StatusBadge status={item.ready ? "ready" : "pending"} label={item.ready ? "可用" : "需配置"} />
+                    <StatusBadge status={item.ready ? (item.name === "真实问答" ? status.llm.status : item.name === "语义检索与 RAG 引用" ? status.embedding.status : "ready") : "pending"} label={item.name === "真实问答" ? capabilityLabel(item.ready, status.llm) : item.name === "语义检索与 RAG 引用" ? capabilityLabel(item.ready, status.embedding) : item.ready ? "可用" : "需配置"} />
                   </div>
                   <p className="muted">{item.note}</p>
                 </div>

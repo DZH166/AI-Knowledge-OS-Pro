@@ -228,14 +228,15 @@ function ActionLink({ href, icon, label, note }: { href: string; icon: ReactNode
 }
 
 function CapabilityBar({ label, ok, status }: { label: string; ok: boolean; status: string }) {
+  const configuredOnly = ok && status === "configured";
   return (
     <div className="capability-row">
       <div className="row between">
         <strong>{label}</strong>
-        <span className={ok ? "pill" : "pill gold"}>{ok ? "可用" : statusLabel(status)}</span>
+        <span className={ok ? (configuredOnly ? "pill gray" : "pill") : "pill gold"}>{configuredOnly ? "已配置待检测" : ok ? "可用" : statusLabel(status)}</span>
       </div>
       <div className="progress">
-        <span style={{ width: ok ? "100%" : "34%" }} />
+        <span style={{ width: configuredOnly ? "64%" : ok ? "100%" : "34%" }} />
       </div>
     </div>
   );
