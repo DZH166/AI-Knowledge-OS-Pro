@@ -32,7 +32,7 @@ export default function TasksPage() {
       setJobs(data);
       setSelectedJobId((current) => current || data[0]?.id || null);
     } catch (exc) {
-      setError(exc instanceof Error ? exc.message : "Failed to load tasks.");
+      setError(exc instanceof Error ? exc.message : "无法加载任务列表。");
     } finally {
       setLoading(false);
       if (showRefresh) setRefreshing(false);
@@ -67,6 +67,7 @@ export default function TasksPage() {
   const selectedJob = jobs.find((job) => job.id === selectedJobId) || filtered[0] || null;
   const selectedEvents = selectedJob ? events[selectedJob.id] || [] : [];
   const activeCount = jobs.filter((job) => activeStatuses.has(job.status)).length;
+  const attentionCount = jobs.filter((job) => ["awaiting_input", "awaiting_approval"].includes(job.status)).length;
   const failedCount = jobs.filter((job) => ["failed", "interrupted"].includes(job.status)).length;
   const completedCount = jobs.filter((job) => job.status === "completed").length;
 
@@ -77,10 +78,10 @@ export default function TasksPage() {
     try {
       const next = await api.retryIngestionJob(job.id);
       setSelectedJobId(next.id);
-      setMessage(`Retry task #${next.id} was created.`);
+      setMessage(`已创建重试任务 #${next.id}。`);
       await load();
     } catch (exc) {
-      setError(exc instanceof Error ? exc.message : "Failed to retry task.");
+      setError(exc instanceof Error ? exc.message : "创建重试任务失败。");
     } finally {
       setPendingJobId(null);
       setPendingAction(null);
@@ -93,10 +94,10 @@ export default function TasksPage() {
     setPendingAction("cancel");
     try {
       await api.cancelIngestionJob(job.id);
-      setMessage(`Cancellation requested for task #${job.id}.`);
+      setMessage(`已请求取消任务 #${job.id}。`);
       await load();
     } catch (exc) {
-      setError(exc instanceof Error ? exc.message : "Failed to cancel task.");
+      setError(exc instanceof Error ? exc.message : "取消任务失败。");
     } finally {
       setPendingJobId(null);
       setPendingAction(null);
@@ -132,6 +133,21 @@ export default function TasksPage() {
           <span className="muted">需要处理</span>
           <p className="stat-value">{failedCount}</p>
         </article>
+      </section>
+
+      <section className="panel stack">
+        <div className="row between wrap">
+          <div>
+            <h2>现在该做什么</h2>
+            <p className="muted">先处理需要人工介入的任务，再检查失败任务，最后等待进行中的任务完成。</p>
+          </div>
+          <Link className="button secondary small" href="/system">检查服务状态</Link>
+        </div>
+        <div className="grid cols-3">
+          <div className="card stack"><strong>1. 待处理</strong><span className="muted">{attentionCount} 个任务等待审批或补充信息。</span></div>
+          <div className="card stack"><strong>2. 需要修复</strong><span className="muted">{failedCount} 个任务失败或中断，可以查看原因后重试。</span></div>
+          <div className="card stack"><strong>3. 处理中</strong><span className="muted">{activeCount} 个任务仍在执行，保持 Worker 和本地服务运行。</span></div>
+        </div>
       </section>
 
       <section className="panel stack">

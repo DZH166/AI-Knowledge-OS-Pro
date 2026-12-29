@@ -97,7 +97,7 @@ function UploadContent() {
     try {
       const result = await api.uploadAudio(audioSpaceId, audioFile);
       setSources((old) => [result.source, ...old]);
-      setMessage(result.job_id ? `${result.message} Task #${result.job_id} was created.` : result.message);
+      setMessage(result.job_id ? `${result.message} 已创建任务 #${result.job_id}。` : result.message);
       setAudioFile(null);
       await api.updateOnboarding({ steps: { upload_document: true } });
     } catch (exc) {
@@ -115,7 +115,7 @@ function UploadContent() {
     try {
       const result = await api.uploadVideo(videoSpaceId, videoFile);
       setSources((old) => [result.source, ...old]);
-      setMessage(result.job_id ? `${result.message} Task #${result.job_id} was created.` : result.message);
+      setMessage(result.job_id ? `${result.message} 已创建任务 #${result.job_id}。` : result.message);
       setVideoFile(null);
       await api.updateOnboarding({ steps: { upload_document: true } });
     } catch (exc) {
@@ -151,6 +151,20 @@ function UploadContent() {
       )}
       {error && <ErrorState message={error} onRetry={load} />}
       {message && <span className="pill">{message}</span>}
+      <section className="panel stack">
+        <div className="row between wrap">
+          <div>
+            <h2>上传前检查</h2>
+            <p className="muted">上传会先保存真实文件和来源身份，再创建后台任务。处理完成前，资料不会被当作可引用证据。</p>
+          </div>
+          <Link className="button secondary small" href="/tasks">查看任务中心</Link>
+        </div>
+        <div className="grid cols-3">
+          <div className="card stack"><strong>1. 选择知识空间</strong><span className="muted">资料会固定归属当前空间，之后可按空间检索。</span></div>
+          <div className="card stack"><strong>2. 等待处理完成</strong><span className="muted">文档、OCR、转写和索引都通过任务中心跟踪。</span></div>
+          <div className="card stack"><strong>3. 再开始研究</strong><span className="muted">只有建立有效版本的资料，才会进入 RAG 检索范围。</span></div>
+        </div>
+      </section>
       {spaces.length === 0 ? (
         <EmptyState
           action={
