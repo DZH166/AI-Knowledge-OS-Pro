@@ -266,7 +266,7 @@ function capabilityReadiness(system: SystemStatus | null) {
     { label: "OCR / Vision", ok: Boolean(system?.ocr.ok), status: system?.ocr.status || "not_configured" },
     { label: "转写 Provider", ok: Boolean(system?.transcription.ok), status: system?.transcription.status || "not_configured" }
   ];
-  return { items, ready: items.filter((item) => item.ok).length, total: items.length };
+  return { items, ready: items.filter((item) => item.ok && item.status !== "configured").length, total: items.length };
 }
 
 function taskDistribution(jobs: IngestionJob[]) {
