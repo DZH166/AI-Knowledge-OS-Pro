@@ -27,7 +27,7 @@ class EmbeddingService:
         if settings.demo_mode:
             endpoint = "demo"
         else:
-            endpoint = safe_endpoint_fingerprint(settings.embedding_base_url)
+            endpoint = safe_endpoint_fingerprint(settings.resolved_embedding_base_url)
         parts = [
             self.provider.name,
             endpoint,

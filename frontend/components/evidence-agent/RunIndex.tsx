@@ -17,6 +17,9 @@ export function RunIndex() {
   const [recording, setRecording] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const activeCount = runs.filter((run) => !["completed", "cancelled", "failed", "insufficient_evidence"].includes(run.view.status)).length;
+  const attentionCount = runs.filter((run) => run.view.status.startsWith("awaiting_")).length;
+  const artifactCount = runs.filter((run) => Boolean(run.view.final_artifact_id)).length;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -66,6 +69,13 @@ export function RunIndex() {
         </div>
       )}
 
+      {!loading && !error && <section aria-label="运行概览" className={styles.runOverview}>
+        <div><span>全部研究</span><strong>{number(runs.length)}</strong></div>
+        <div><span>进行中</span><strong data-tone="active">{number(activeCount)}</strong></div>
+        <div><span>待你处理</span><strong data-tone="attention">{number(attentionCount)}</strong></div>
+        <div><span>已有成果</span><strong data-tone="done">{number(artifactCount)}</strong></div>
+      </section>}
+
       {loading ? (
         <LoadingPlaceholder label={`正在加载${recording ? "本地演示" : "真实"}研究记录…`} />
       ) : error ? (
@@ -91,6 +101,11 @@ export function RunIndex() {
               </div>
               <h2>{run.view.goal}</h2>
               <p translate="no">{run.view.id}</p>
+              <div aria-label="运行概览" className={styles.runCardMetrics}>
+                <span><strong>{runStatusLabel(run.view.status)}</strong><small>当前状态</small></span>
+                <span><strong>{number(run.view.last_event_cursor)}</strong><small>事件位置</small></span>
+                <span><strong>{run.view.final_artifact_id ? "已生成" : "进行中"}</strong><small>研究成果</small></span>
+              </div>
               <div className={styles.indexCardFooter}>
                 <span className={styles.count}>{run.createdAt ? formatDate(run.createdAt) : `事件位置 ${number(run.view.last_event_cursor)}`}</span>
                 <div className="row wrap">

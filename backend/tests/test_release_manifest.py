@@ -289,6 +289,8 @@ def test_release_builder_rejects_source_beneath_a_windows_junction(
     completed = subprocess.run(
         ["cmd", "/c", "mklink", "/J", str(tracked_junction), str(untracked_directory)],
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
     )
     if completed.returncode != 0:

@@ -14,19 +14,23 @@
 | Transcription | 否 | 音频/视频转写才需要 |
 | Reranker | 否 | 有真实 HTTP rerank 服务才启用 |
 
-请按下面格式发给我（**不要发到公开 issue/PR/commit**）：
+网关地址和全局 Key 到位后，只需要在本机 `.env` 中配置，不要把它们发到公开 issue、PR 或 commit。项目支持先用一个全局网关配置所有 OpenAI-compatible 能力，也支持按能力拆分配置。
 
 ```text
+AI_GATEWAY_BASE_URL=https://your-gateway.example/v1
+AI_GATEWAY_API_KEY=<your-key>
+
+# 可选：以下单独配置会覆盖全局网关
 LLM_BASE_URL=
 LLM_MODEL=
-LLM_API_KEY=<your-key>
+LLM_API_KEY=
 LLM_INPUT_COST_MICROS_PER_MILLION_TOKENS=
 LLM_OUTPUT_COST_MICROS_PER_MILLION_TOKENS=
 
 EMBEDDING_BASE_URL=
 EMBEDDING_MODEL=
 EMBEDDING_DIMENSIONS=
-EMBEDDING_API_KEY=<your-key>
+EMBEDDING_API_KEY=
 
 # 可选
 OCR_BASE_URL=
@@ -61,15 +65,15 @@ Copy-Item .env.example .env
 ```dotenv
 DEMO_MODE=false
 LLM_PROVIDER=openai_compatible
-LLM_BASE_URL=https://your-provider.example/v1
+AI_GATEWAY_BASE_URL=https://your-gateway.example/v1
 LLM_MODEL=your-chat-model
-LLM_API_KEY=sk-...
+AI_GATEWAY_API_KEY=在本机填写，不要提交到 Git
 
 EMBEDDING_PROVIDER=openai_compatible
-EMBEDDING_BASE_URL=https://your-provider.example/v1
+EMBEDDING_BASE_URL=
 EMBEDDING_MODEL=your-embedding-model
 EMBEDDING_DIMENSIONS=1024
-EMBEDDING_API_KEY=sk-...
+EMBEDDING_API_KEY=
 
 QDRANT_URL=http://localhost:6333
 REDIS_URL=redis://localhost:6379/0

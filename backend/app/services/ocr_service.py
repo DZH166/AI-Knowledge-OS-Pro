@@ -66,12 +66,12 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
         return self.config.ocr_model
 
     def is_configured(self) -> bool:
-        return bool(self.config.ocr_api_key)
+        return bool(self.config.resolved_ocr_api_key)
 
     def extract_text(self, image_path: Path, mime_type: str | None = None) -> OCRResult:
         if not self.is_configured():
             raise ConfigurationError(
-                "真实图片 OCR 需要配置 OCR_API_KEY 或 OPENAI_API_KEY。当前不会生成伪 OCR 文本。",
+                "真实图片 OCR 需要配置 OCR_API_KEY、AI_GATEWAY_API_KEY 或 OPENAI_API_KEY。当前不会生成伪 OCR 文本。",
                 code="OCR_NOT_CONFIGURED",
                 details={"provider": self.name, "model": self.model},
             )
@@ -102,8 +102,8 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
         }
         try:
             data = _post_json_with_retry(
-                url=self.config.ocr_base_url.rstrip("/") + "/chat/completions",
-                headers={"Authorization": f"Bearer {self.config.ocr_api_key}"},
+                url=self.config.resolved_ocr_base_url.rstrip("/") + "/chat/completions",
+                headers={"Authorization": f"Bearer {self.config.resolved_ocr_api_key}"},
                 payload=payload,
                 timeout=self.config.ocr_timeout_seconds,
                 max_retries=self.config.ocr_max_retries,
@@ -120,7 +120,7 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
     def describe_image(self, image_path: Path, mime_type: str | None = None) -> VisionDescriptionResult:
         if not self.is_configured():
             raise ConfigurationError(
-                "真实视觉描述需要配置 OCR_API_KEY 或 OPENAI_API_KEY。当前不会生成伪描述。",
+                "真实视觉描述需要配置 OCR_API_KEY、AI_GATEWAY_API_KEY 或 OPENAI_API_KEY。当前不会生成伪描述。",
                 code="VISION_DESCRIPTION_NOT_CONFIGURED",
                 details={"provider": self.name, "model": self.model},
             )
@@ -154,8 +154,8 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
             "temperature": 0,
         }
         data = _post_json_with_retry(
-            url=self.config.ocr_base_url.rstrip("/") + "/chat/completions",
-            headers={"Authorization": f"Bearer {self.config.ocr_api_key}"},
+            url=self.config.resolved_ocr_base_url.rstrip("/") + "/chat/completions",
+            headers={"Authorization": f"Bearer {self.config.resolved_ocr_api_key}"},
             payload=payload,
             timeout=self.config.ocr_timeout_seconds,
             max_retries=self.config.ocr_max_retries,

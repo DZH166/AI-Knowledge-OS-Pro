@@ -159,7 +159,7 @@ jobs:
       - run: python scripts/check_release.py --version V5.8
       - uses: actions/upload-artifact@v4
         with:
-          name: suzhi-evidence-os-v5.2
+          name: suzhi-evidence-os-v5.8
           path: |
             releases/AI-Knowledge-OS-Pro-V5.8-*.zip
             releases/AI-Knowledge-OS-Pro-V5.8-*.zip.sha256

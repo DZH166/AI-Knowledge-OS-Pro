@@ -51,6 +51,24 @@ def test_real_mode_llm_embedding_ocr_and_transcription_refuse_without_keys(tmp_p
     assert transcription_error.value.code == "TRANSCRIPTION_NOT_CONFIGURED"
 
 
+def test_gateway_key_configures_openai_compatible_llm_and_embedding() -> None:
+    config = Settings(
+        demo_mode=False,
+        ai_gateway_api_key="gateway-test-key",
+        ai_gateway_base_url="https://gateway.example/v1",
+        llm_api_key=None,
+        embedding_api_key=None,
+    )
+
+    llm = OpenAICompatibleLLMProvider(config)
+    embedding = OpenAICompatibleEmbeddingProvider(config)
+
+    assert llm.is_configured() is True
+    assert embedding.is_configured() is True
+    assert config.resolved_llm_base_url == "https://gateway.example/v1"
+    assert config.resolved_embedding_base_url == "https://gateway.example/v1"
+
+
 def test_rerank_boundary_degrades_without_fake_scores() -> None:
     provider = get_rerank_provider()
 

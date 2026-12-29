@@ -27,6 +27,9 @@ export function ResearchJourneyPanel({
 }) {
   const remaining = Math.max(0, 3 - activeSourceCount);
   const processing = Math.max(0, totalSourceCount - activeSourceCount);
+  const evidenceProgress = Math.min(100, Math.round((Math.min(activeSourceCount, 3) / 3) * 100));
+  const scopeProgress = Math.min(100, Math.round((Math.min(selectedSourceCount, 3) / 3) * 100));
+  const readinessProgress = readiness.state === "ready" || readiness.state === "recording" ? 100 : readiness.state === "blocked" ? 25 : 55;
 
   return (
     <section aria-labelledby="comparison-journey-title" className={styles.journeyPanel} data-enabled={enabled}>
@@ -44,8 +47,18 @@ export function ResearchJourneyPanel({
       </div>
 
       {enabled && (
+        <>
+        <div aria-label={`对比研究完成度 ${Math.round((evidenceProgress + scopeProgress + readinessProgress) / 3)}%`} className={styles.journeyProgress} role="status">
+          <div className={styles.progressCopy}>
+            <strong>准备完成度</strong>
+            <span>{Math.round((evidenceProgress + scopeProgress + readinessProgress) / 3)}%</span>
+          </div>
+          <div aria-hidden="true" className={styles.progressTrack}><span style={{ width: `${Math.round((evidenceProgress + scopeProgress + readinessProgress) / 3)}%` }} /></div>
+          <small>完成资料、范围和服务检查后即可开始对比。</small>
+        </div>
         <ol aria-label="对比研究准备状态" className={styles.journeySteps}>
-          <li>
+          <li data-complete={evidenceProgress === 100}>
+            <span className={styles.stepIndex}>01</span>
             <strong>准备资料</strong>
             {spaceId === 0 ? (
               <span>先创建知识空间。<Link href="/knowledge">创建知识空间</Link></span>
@@ -61,13 +74,15 @@ export function ResearchJourneyPanel({
               <span>已有 {activeSourceCount} 份可用资料，可在下方固定本次要比较的三份。</span>
             )}
           </li>
-          <li>
+          <li data-complete={scopeProgress === 100}>
+            <span className={styles.stepIndex}>02</span>
             <strong>固定比较范围</strong>
             <span>{selectedSourceCount >= 3
               ? `已选择 ${selectedSourceCount} 份可用资料。`
               : `已选择 ${selectedSourceCount} 份；请在下方至少选择三份，并填写比较维度。`}</span>
           </li>
-          <li>
+          <li data-complete={readinessProgress === 100}>
+            <span className={styles.stepIndex}>03</span>
             <strong>检查运行条件</strong>
             {readiness.state === "blocked" ? (
               <span>{readiness.missing.map((item) => `${item}未就绪`).join("、")}。<Link href="/system/settings">查看配置说明</Link></span>
@@ -82,6 +97,7 @@ export function ResearchJourneyPanel({
             )}
           </li>
         </ol>
+        </>
       )}
     </section>
   );

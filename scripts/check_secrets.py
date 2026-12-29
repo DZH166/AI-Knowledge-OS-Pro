@@ -38,7 +38,7 @@ EXCLUDED_RELATIVE_DIRS = {
 SECRET_PATTERNS = (
     re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}"),
     re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"(?i)\b(api[_-]?key|secret|token|password)\s*[:=]\s*['\"]?(?!<|your-|example|demo|fake|not_configured|$)[A-Za-z0-9_\-]{24,}"),
+    re.compile(r"(?i)\b(api[_-]?key|secret|token|password)[ \t]*[:=][ \t]*['\"]?(?!<|your-|example|demo|fake|not_configured|$)[A-Za-z0-9_\-]{24,}"),
 )
 
 

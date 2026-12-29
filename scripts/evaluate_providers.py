@@ -42,6 +42,8 @@ class ProviderEvalResult:
 
 @dataclass(frozen=True)
 class DryRunSettings:
+    ai_gateway_base_url: str | None = None
+    ai_gateway_api_key: str | None = None
     llm_provider: str = "openai_compatible"
     llm_model: str = "gpt-4o-mini"
     llm_base_url: str = "https://api.openai.com/v1"
@@ -70,6 +72,8 @@ def env_first(*names: str, default: str | None = None) -> str | None:
 
 def dry_run_settings() -> DryRunSettings:
     return DryRunSettings(
+        ai_gateway_base_url=env_first("AI_GATEWAY_BASE_URL"),
+        ai_gateway_api_key=env_first("AI_GATEWAY_API_KEY"),
         llm_provider=env_first("LLM_PROVIDER", default="openai_compatible") or "openai_compatible",
         llm_model=env_first("LLM_MODEL", "CHAT_MODEL", default="gpt-4o-mini") or "gpt-4o-mini",
         llm_base_url=env_first("LLM_BASE_URL", "OPENAI_BASE_URL", default="https://api.openai.com/v1") or "https://api.openai.com/v1",
@@ -111,12 +115,13 @@ def endpoint_for(config: object, name: str) -> str | None:
 
 
 def configured_map(config: object) -> dict[str, bool]:
+    gateway_key = getattr(config, "ai_gateway_api_key", None)
     return {
-        "llm": bool(config.llm_api_key),
-        "embedding": bool(config.embedding_api_key),
-        "ocr": bool(config.ocr_api_key),
-        "vision_description": bool(config.ocr_api_key),
-        "transcription": bool(config.transcription_api_key),
+        "llm": bool(config.llm_api_key or gateway_key),
+        "embedding": bool(config.embedding_api_key or gateway_key),
+        "ocr": bool(config.ocr_api_key or gateway_key),
+        "vision_description": bool(config.ocr_api_key or gateway_key),
+        "transcription": bool(config.transcription_api_key or gateway_key),
         "rerank": False,
     }
 
