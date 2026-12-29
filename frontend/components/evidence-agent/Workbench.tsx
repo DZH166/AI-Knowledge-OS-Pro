@@ -230,9 +230,7 @@ function WorkbenchContent() {
       ? 1
       : !spaceId || activeSources.length === 0 || (journeyEnabled && selectedSourceIds.length < 3)
         ? 2
-        : readiness.state === "checking" || readiness.state === "unknown"
-          ? 3
-          : 4;
+        : 3;
   const goalTemplates = journeyEnabled
     ? [
       "比较三份资料的核心方案，给出推荐结论并列出风险。",
