@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     evaluation_timeout_seconds: int = 900
     evaluation_lease_seconds: int = 1020
 
+    # Optional shared OpenAI-compatible gateway. Per-capability settings take
+    # precedence when they are explicitly provided.
+    ai_gateway_api_key: str | None = None
+    ai_gateway_base_url: str | None = None
+
     llm_provider: str = "openai_compatible"
     llm_api_key: str | None = Field(default=None, validation_alias=AliasChoices("LLM_API_KEY", "OPENAI_API_KEY"))
     llm_base_url: str = Field(default="https://api.openai.com/v1", validation_alias=AliasChoices("LLM_BASE_URL", "OPENAI_BASE_URL"))
@@ -149,6 +154,38 @@ class Settings(BaseSettings):
     @property
     def max_upload_size_bytes(self) -> int:
         return self.max_upload_size_mb * 1024 * 1024
+
+    @property
+    def resolved_llm_api_key(self) -> str | None:
+        return self.llm_api_key or self.ai_gateway_api_key
+
+    @property
+    def resolved_llm_base_url(self) -> str:
+        return self.llm_base_url if self.llm_base_url != "https://api.openai.com/v1" else (self.ai_gateway_base_url or self.llm_base_url)
+
+    @property
+    def resolved_embedding_api_key(self) -> str | None:
+        return self.embedding_api_key or self.ai_gateway_api_key
+
+    @property
+    def resolved_embedding_base_url(self) -> str:
+        return self.embedding_base_url if self.embedding_base_url != "https://api.openai.com/v1" else (self.ai_gateway_base_url or self.embedding_base_url)
+
+    @property
+    def resolved_ocr_api_key(self) -> str | None:
+        return self.ocr_api_key or self.ai_gateway_api_key
+
+    @property
+    def resolved_ocr_base_url(self) -> str:
+        return self.ocr_base_url if self.ocr_base_url != "https://api.openai.com/v1" else (self.ai_gateway_base_url or self.ocr_base_url)
+
+    @property
+    def resolved_transcription_api_key(self) -> str | None:
+        return self.transcription_api_key or self.ai_gateway_api_key
+
+    @property
+    def resolved_transcription_base_url(self) -> str:
+        return self.transcription_base_url if self.transcription_base_url != "https://api.openai.com/v1" else (self.ai_gateway_base_url or self.transcription_base_url)
 
 
 @lru_cache

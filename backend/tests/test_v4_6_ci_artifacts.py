@@ -164,7 +164,7 @@ def test_release_job_validates_the_downloaded_backend_evaluation_before_packagin
         "path: .pytest_tmp",
         "python scripts/check_v5_acceptance.py --report .pytest_tmp/v5_evaluation_report.json",
         "python scripts/release.py --version V5.8 --dry-run",
-        "name: suzhi-evidence-os-v5.2",
+        "name: suzhi-evidence-os-v5.8",
     )
 
     cursor = workflow.index("  quality-and-release:")
@@ -181,13 +181,13 @@ def test_release_job_validates_the_downloaded_backend_evaluation_before_packagin
 
 def test_release_artifact_upload_is_not_forced_after_a_failed_gate() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
-    upload = "- uses: actions/upload-artifact@v4\n        with:\n          name: suzhi-evidence-os-v5.2"
+    upload = "- uses: actions/upload-artifact@v4\n        with:\n          name: suzhi-evidence-os-v5.8"
 
     assert upload in workflow
     for condition in ("always()", "${{ always() }}", "failure()"):
         forced_upload = (
             f"- uses: actions/upload-artifact@v4\n        if: {condition}\n"
-            "        with:\n          name: suzhi-evidence-os-v5.2"
+            "        with:\n          name: suzhi-evidence-os-v5.8"
         )
         failures = validate_workflow_text(workflow.replace(upload, forced_upload))
 

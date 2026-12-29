@@ -68,7 +68,7 @@ REQUIRED_WORKFLOW_SNIPPETS = (
     "actions/download-artifact@v4",
     "name: v5-evaluation-evidence",
     "name: playwright-v5-report",
-    "name: suzhi-evidence-os-v5.2",
+    "name: suzhi-evidence-os-v5.8",
 )
 
 REQUIRED_RELEASE_DEPENDENCIES = ("backend", "frontend", "browser-e2e")
@@ -110,7 +110,7 @@ REQUIRED_ORDERED_SNIPPETS = (
         "python scripts/release.py --version V5.8 --dry-run",
         "python scripts/release.py --version V5.8",
         "python scripts/check_release.py --version V5.8",
-        "name: suzhi-evidence-os-v5.2",
+        "name: suzhi-evidence-os-v5.8",
     ),
 )
 
@@ -168,7 +168,7 @@ def validate_release_job(text: str) -> list[str]:
             failures.append(
                 f"quality-and-release must download and validate v5-evaluation-evidence before packaging: {snippet}"
             )
-    release_upload_step = workflow_step_containing(block, "name: suzhi-evidence-os-v5.2")
+    release_upload_step = workflow_step_containing(block, "name: suzhi-evidence-os-v5.8")
     release_conditions = (
         []
         if release_upload_step is None

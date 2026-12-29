@@ -51,7 +51,7 @@ from app.services.agent_model import (
     RequirementProposal,
     SynthesisDecision,
 )
-from test_v5_agent_model_runner import _SelectingAgentModel, _hit_for_source
+from tests.test_v5_agent_model_runner import _SelectingAgentModel, _hit_for_source
 
 
 @pytest.fixture()

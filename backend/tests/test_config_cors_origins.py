@@ -49,3 +49,31 @@ def test_settings_load_without_cors_override(monkeypatch: pytest.MonkeyPatch) ->
     settings = Settings(_env_file=None)
 
     assert settings.backend_cors_origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+
+def test_gateway_configuration_is_available_without_exposing_a_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_GATEWAY_BASE_URL", "https://gateway.example/v1")
+    monkeypatch.setenv("AI_GATEWAY_API_KEY", "gateway-test-key")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.ai_gateway_base_url == "https://gateway.example/v1"
+    assert settings.ai_gateway_api_key == "gateway-test-key"
+    assert settings.resolved_llm_base_url == "https://gateway.example/v1"
+    assert settings.resolved_embedding_base_url == "https://gateway.example/v1"
+    assert settings.resolved_llm_api_key == "gateway-test-key"
+    assert settings.resolved_embedding_api_key == "gateway-test-key"
+
+
+def test_explicit_provider_configuration_overrides_gateway(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_GATEWAY_BASE_URL", "https://gateway.example/v1")
+    monkeypatch.setenv("AI_GATEWAY_API_KEY", "gateway-test-key")
+    monkeypatch.setenv("LLM_BASE_URL", "https://llm.example/v1")
+    monkeypatch.setenv("LLM_API_KEY", "llm-test-key")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.resolved_llm_base_url == "https://llm.example/v1"
+    assert settings.resolved_llm_api_key == "llm-test-key"
+    assert settings.resolved_embedding_base_url == "https://gateway.example/v1"
+    assert settings.resolved_embedding_api_key == "gateway-test-key"

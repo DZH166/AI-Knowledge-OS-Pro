@@ -160,17 +160,17 @@ class OpenAICompatibleEmbeddingProvider(EmbeddingProvider):
         return self.config.embedding_model
 
     def is_configured(self) -> bool:
-        return bool(self.config.embedding_api_key)
+        return bool(self.config.resolved_embedding_api_key)
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
         if not self.is_configured():
             raise ConfigurationError(
-                "真实模式需要配置 EMBEDDING_API_KEY 或 OPENAI_API_KEY，或显式设置 DEMO_MODE=true。",
+                "真实模式需要配置 EMBEDDING_API_KEY、AI_GATEWAY_API_KEY 或 OPENAI_API_KEY，或显式设置 DEMO_MODE=true。",
                 code="EMBEDDING_NOT_CONFIGURED",
             )
 
-        url = self.config.embedding_base_url.rstrip("/") + "/embeddings"
-        headers = {"Authorization": f"Bearer {self.config.embedding_api_key}"}
+        url = self.config.resolved_embedding_base_url.rstrip("/") + "/embeddings"
+        headers = {"Authorization": f"Bearer {self.config.resolved_embedding_api_key}"}
         payload: dict[str, Any] = {"model": self.config.embedding_model, "input": texts}
         if self.config.embedding_dimensions:
             payload["dimensions"] = self.config.embedding_dimensions
@@ -199,7 +199,7 @@ class OpenAICompatibleLLMProvider(LLMProvider):
         return self.config.llm_model
 
     def is_configured(self) -> bool:
-        return bool(self.config.llm_api_key)
+        return bool(self.config.resolved_llm_api_key)
 
     def complete(self, system_prompt: str, user_prompt: str) -> str:
         return self.generate(system_prompt=system_prompt, user_prompt=user_prompt).text
@@ -237,12 +237,12 @@ class OpenAICompatibleLLMProvider(LLMProvider):
     ) -> LLMResult:
         if not self.is_configured():
             raise ConfigurationError(
-                "真实模式需要配置 LLM_API_KEY 或 OPENAI_API_KEY，或显式设置 DEMO_MODE=true。",
+                "真实模式需要配置 LLM_API_KEY、AI_GATEWAY_API_KEY 或 OPENAI_API_KEY，或显式设置 DEMO_MODE=true。",
                 code="LLM_NOT_CONFIGURED",
             )
 
-        url = self.config.llm_base_url.rstrip("/") + "/chat/completions"
-        headers = {"Authorization": f"Bearer {self.config.llm_api_key}"}
+        url = self.config.resolved_llm_base_url.rstrip("/") + "/chat/completions"
+        headers = {"Authorization": f"Bearer {self.config.resolved_llm_api_key}"}
         payload = {
             "model": self.config.llm_model,
             "messages": [

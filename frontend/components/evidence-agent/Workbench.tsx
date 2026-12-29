@@ -425,6 +425,19 @@ function WorkbenchContent() {
         </aside>
       </header>
 
+      <section aria-label="研究工作流" className={styles.workflowRibbon}>
+        <div className={styles.workflowIntro}>
+          <span className={styles.workflowEyebrow}>从问题到证据</span>
+          <strong>一条可回放的研究路径</strong>
+        </div>
+        <ol className={styles.workflowSteps}>
+          <li data-active="true"><span>01</span><strong>提出问题</strong><small>明确目标</small></li>
+          <li><span>02</span><strong>固定资料</strong><small>限定范围</small></li>
+          <li><span>03</span><strong>检查证据</strong><small>逐条核对</small></li>
+          <li><span>04</span><strong>生成成果</strong><small>带引用交付</small></li>
+        </ol>
+      </section>
+
       <ResearchJourneyPanel
         activeSourceCount={activeSources.length}
         disabled={!draftReady}
