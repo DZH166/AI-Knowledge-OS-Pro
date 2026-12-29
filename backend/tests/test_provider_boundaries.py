@@ -113,6 +113,39 @@ def test_gateway_url_configures_keyless_llm_and_omits_authorization_header(monke
     assert b'"model":"deepseek-chat"' in captured["payload"]
 
 
+def test_gateway_url_configures_keyless_embedding_and_omits_authorization_header(monkeypatch) -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["headers"] = dict(request.headers)
+        return httpx.Response(
+            200,
+            request=request,
+            json={"data": [{"index": 0, "embedding": [0.1, 0.2]}], "model": "gateway-embedding"},
+        )
+
+    transport = httpx.MockTransport(handler)
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        provider_module.httpx,
+        "Client",
+        lambda *, timeout: real_client(transport=transport, timeout=timeout),
+    )
+
+    provider = OpenAICompatibleEmbeddingProvider(
+        Settings(
+            _env_file=None,
+            ai_gateway_base_url="https://gateway.example/v1",
+            ai_gateway_api_key=None,
+            embedding_api_key=None,
+            embedding_dimensions=2,
+        )
+    )
+
+    assert provider.embed_texts(["证据链"]) == [[0.1, 0.2]]
+    assert "authorization" not in captured["headers"]
+
+
 def test_rerank_boundary_degrades_without_fake_scores() -> None:
     provider = get_rerank_provider()
 
