@@ -102,6 +102,8 @@ python -m app.worker
 4. 上传一份小文档，确认任务 `completed`、索引 `active`。
 5. 在工作台提交一个真实问题，确认回答带引用、引用能跳到 locator。
 
+如果网关返回 `401 Unauthorized`，说明网关本身仍要求认证，或者当前地址不是允许匿名访问的 OpenAI-compatible 路由。应用在 Key 留空时会故意省略 `Authorization` 请求头，不会自动伪造 Key。请在网关侧确认匿名策略、路由地址和可用模型名，再重新点击服务状态页的检测按钮。
+
 ## 4. 跑 20 题真实评测
 
 准备 `evaluation/real_provider/questions.jsonl`（不要提交 Key）：

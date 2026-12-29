@@ -65,8 +65,8 @@ export default function SettingsPage() {
         </div>
         <div className="list">
           <div className="list-item">
-            <div className="row between wrap"><strong>现在</strong><span className="pill">已准备本地网关模式</span></div>
-            <span className="muted">当前使用 DeepSeek 模型名作为默认聊天模型，应用不会保存或发送空的 Authorization 头。</span>
+            <div className="row between wrap"><strong>现在</strong><span className="pill">已写入本地配置</span></div>
+            <span className="muted">当前使用 DeepSeek 模型名作为默认聊天模型，应用不会保存或发送空的 Authorization 头。真实调用仍需点击服务状态页检测。</span>
           </div>
           <div className="list-item">
             <div className="row between wrap"><strong>你提供信息后</strong><span className="pill gray">本地配置</span></div>
