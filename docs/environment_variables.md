@@ -26,19 +26,21 @@ Never commit real environment values. `.env`, `backend/.env`, `frontend/.env.loc
 | Variable | Status | Purpose |
 | --- | --- | --- |
 | `LLM_PROVIDER` | Implemented provider boundary | Selects LLM provider where supported. |
-| `LLM_API_KEY` | Requires configuration | Required for real generated answers. |
+| `AI_GATEWAY_BASE_URL` | Optional shared gateway | OpenAI-compatible gateway URL shared by LLM, Embedding, OCR and transcription. Required for keyless gateway mode. |
+| `AI_GATEWAY_API_KEY` | Optional application credential | Leave blank when the gateway authenticates outside the application. Blank means no `Authorization` header is sent. |
+| `LLM_API_KEY` | Optional override | Overrides the shared gateway key for real generated answers when the selected gateway requires application authentication. |
 | `EMBEDDING_PROVIDER` | Implemented provider boundary | Selects embedding provider where supported. |
-| `EMBEDDING_API_KEY` | Requires configuration | Required for real semantic indexing. |
+| `EMBEDDING_API_KEY` | Optional override | Overrides the shared gateway key for real semantic indexing when the selected gateway requires application authentication. |
 | `OCR_PROVIDER` | Requires configuration for real OCR | Used by image OCR flows. |
-| `OCR_API_KEY` | Requires configuration | Required by real OCR provider. |
+| `OCR_API_KEY` | Optional override | Overrides the shared gateway key when the OCR provider requires application authentication. |
 | `TRANSCRIPTION_PROVIDER` | Requires configuration for real transcription | Used by audio/video transcription flows. |
-| `TRANSCRIPTION_API_KEY` | Requires configuration | Required by real transcription provider. |
+| `TRANSCRIPTION_API_KEY` | Optional override | Overrides the shared gateway key when the transcription provider requires application authentication. |
 
 See [Provider Diagnostics](provider_diagnostics.md) for the System page setup guide and copyable placeholder examples.
 
 ## Safety Rules
 
-- Missing provider keys must return explicit NOT_CONFIGURED-style errors.
+- Missing provider addresses or provider keys must return explicit NOT_CONFIGURED-style errors. A configured keyless gateway is valid configuration, and the actual call still has to pass its connectivity test.
 - Demo data must be labelled synthetic.
 - Public CI should not require real provider keys.
 - Release archives must not contain `.env`, databases, uploads, logs, caches or provider secrets.

@@ -16,15 +16,17 @@ Provider diagnostics help users understand why a capability is unavailable and w
 | --- | --- | --- |
 | Redis / Worker | Task Center processing, retry and cancel | `REDIS_URL=redis://localhost:6379/0` |
 | Qdrant | Vector indexing and retrieval | `QDRANT_URL=http://localhost:6333` |
-| LLM Provider | Real answers and interview expressions | `LLM_API_KEY=<your-llm-api-key>` |
-| Embedding Provider | Real semantic indexing | `EMBEDDING_API_KEY=<your-embedding-api-key>` |
-| OCR / Vision Provider | Image OCR and visual understanding | `OCR_API_KEY=<your-ocr-api-key>` |
-| Speech-to-Text Provider | Audio/video transcripts and timestamp citations | `TRANSCRIPTION_API_KEY=<your-transcription-api-key>` |
+| LLM Provider | Real answers and interview expressions | `AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1` |
+| Embedding Provider | Real semantic indexing | `AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1` |
+| OCR / Vision Provider | Image OCR and visual understanding | `AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1` |
+| Speech-to-Text Provider | Audio/video transcripts and timestamp citations | `AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1` |
 
 ## Safety Rules
 
 - Examples must use placeholder values only.
 - Real keys must stay in ignored `.env` files or secret managers.
+- Application keys are optional when the gateway handles authentication outside the app. Keep `AI_GATEWAY_API_KEY` empty in that mode.
+- A configured gateway is not the same as a verified provider. Use the System page's test action before claiming the model is available.
 - Demo mode can show workflow state, but cannot pretend to run providers.
 - Provider errors should be actionable for users and specific enough for debugging.
 
