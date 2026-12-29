@@ -61,9 +61,9 @@ class SystemService:
             warnings.append("当前 DEMO_MODE=true：系统会使用本地 hash embedding 和演示回答，不代表真实模型效果。")
         else:
             if not self.llm_service.is_configured():
-                warnings.append("真实模式未配置 LLM_API_KEY/OPENAI_API_KEY，问答生成会被阻止。")
+                warnings.append("真实模式未配置 LLM 网关地址或 API Key，问答生成会被阻止。")
             if not self.embedding_service.is_configured():
-                warnings.append("真实模式未配置 EMBEDDING_API_KEY/OPENAI_API_KEY，上传索引和检索会被阻止。")
+                warnings.append("真实模式未配置 Embedding 网关地址或 API Key，上传索引和检索会被阻止。")
             if not self.ocr_provider.is_configured():
                 warnings.append("真实模式未配置 OCR_API_KEY/OPENAI_API_KEY，图片 OCR 会被阻止，但不会生成伪 OCR。")
             if not self.transcription_provider.is_configured():
@@ -369,15 +369,15 @@ class SystemService:
         if settings.demo_mode:
             return ComponentStatus(ok=True, status="demo", message="DEMO_MODE=true，使用演示回答。")
         if not self.llm_service.is_configured():
-            return ComponentStatus(ok=False, status="not_configured", message="真实模式未配置 LLM API key。")
-        return ComponentStatus(ok=True, status="configured", message="LLM 已配置，尚未执行调用测试。")
+            return ComponentStatus(ok=False, status="not_configured", message="真实模式未配置 LLM 网关地址或 API Key。")
+        return ComponentStatus(ok=True, status="configured", message="LLM 网关已配置，尚未执行调用测试。")
 
     def _embedding_status(self) -> ComponentStatus:
         if settings.demo_mode:
             return ComponentStatus(ok=True, status="demo", message="DEMO_MODE=true，使用本地 hash embedding。")
         if not self.embedding_service.is_configured():
-            return ComponentStatus(ok=False, status="not_configured", message="真实模式未配置 Embedding API key。")
-        return ComponentStatus(ok=True, status="configured", message="Embedding 已配置，尚未执行调用测试。")
+            return ComponentStatus(ok=False, status="not_configured", message="真实模式未配置 Embedding 网关地址或 API Key。")
+        return ComponentStatus(ok=True, status="configured", message="Embedding 网关已配置，尚未执行调用测试。")
 
     def _ocr_status(self) -> ComponentStatus:
         if not self.ocr_provider.is_configured():

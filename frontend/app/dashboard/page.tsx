@@ -74,6 +74,17 @@ export default function DashboardPage() {
       />
 
       {error && <ErrorState message={error} onRetry={load} />}
+      <section className="panel stack">
+        <div className="row between wrap">
+          <div><h2>今天从哪里开始</h2><p className="muted">先看需要处理的任务，再决定上传资料、开始问答，或回到已有成果。</p></div>
+          <Link className="button secondary small" href="/runs">查看研究记录</Link>
+        </div>
+        <div className="grid cols-3">
+          <ActionLink href="/tasks" icon={<ClipboardList size={18} />} label="先处理任务" note={`${taskStats.active} 个处理中，${taskStats.failed} 个需处理`} />
+          <ActionLink href="/knowledge" icon={<BookOpen size={18} />} label="整理知识库" note={`${summary?.knowledge_space_count ?? 0} 个空间`} />
+          <ActionLink href="/artifacts" icon={<FileText size={18} />} label="查看研究成果" note="逐条核对结论和引用" />
+        </div>
+      </section>
       {!summary ? (
         <LoadingSkeleton lines={6} />
       ) : (

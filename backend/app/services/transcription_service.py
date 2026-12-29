@@ -10,6 +10,7 @@ import httpx
 
 from app.core.config import Settings, settings
 from app.core.errors import ConfigurationError, DependencyUnavailableError
+from app.services.providers import _auth_headers
 
 
 @dataclass(frozen=True)
@@ -60,12 +61,12 @@ class OpenAICompatibleTranscriptionProvider(TranscriptionProvider):
         return self.config.transcription_model
 
     def is_configured(self) -> bool:
-        return bool(self.config.resolved_transcription_api_key)
+        return bool(self.config.resolved_transcription_api_key or self.config.resolved_transcription_base_url != "https://api.openai.com/v1")
 
     def transcribe(self, audio_path: Path, mime_type: str | None = None) -> TranscriptionResult:
         if not self.is_configured():
             raise ConfigurationError(
-                "真实音频转写需要配置 TRANSCRIPTION_API_KEY、AI_GATEWAY_API_KEY 或 OPENAI_API_KEY。当前不会生成伪转写。",
+                "真实音频转写需要配置网关地址。若网关需要应用级认证，再配置 TRANSCRIPTION_API_KEY 或 AI_GATEWAY_API_KEY。",
                 code="TRANSCRIPTION_NOT_CONFIGURED",
                 details={"provider": self.name, "model": self.model},
             )
@@ -119,7 +120,7 @@ class OpenAICompatibleTranscriptionProvider(TranscriptionProvider):
                 with audio_path.open("rb") as handle, httpx.Client(timeout=self.config.transcription_timeout_seconds) as client:
                     response = client.post(
                         self.config.resolved_transcription_base_url.rstrip("/") + "/audio/transcriptions",
-                        headers={"Authorization": f"Bearer {self.config.resolved_transcription_api_key}"},
+                        headers=_auth_headers(self.config.resolved_transcription_api_key),
                         data={"model": self.model, "response_format": "verbose_json"},
                         files={"file": (audio_path.name, handle, mime_type or "application/octet-stream")},
                     )

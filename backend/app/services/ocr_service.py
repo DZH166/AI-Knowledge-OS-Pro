@@ -9,7 +9,7 @@ from typing import Any
 
 from app.core.config import Settings, settings
 from app.core.errors import ConfigurationError, DependencyUnavailableError
-from app.services.providers import _post_json_with_retry
+from app.services.providers import _auth_headers, _post_json_with_retry
 
 
 @dataclass(frozen=True)
@@ -66,12 +66,12 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
         return self.config.ocr_model
 
     def is_configured(self) -> bool:
-        return bool(self.config.resolved_ocr_api_key)
+        return bool(self.config.resolved_ocr_api_key or self.config.resolved_ocr_base_url != "https://api.openai.com/v1")
 
     def extract_text(self, image_path: Path, mime_type: str | None = None) -> OCRResult:
         if not self.is_configured():
             raise ConfigurationError(
-                "真实图片 OCR 需要配置 OCR_API_KEY、AI_GATEWAY_API_KEY 或 OPENAI_API_KEY。当前不会生成伪 OCR 文本。",
+                "真实图片 OCR 需要配置网关地址。若网关需要应用级认证，再配置 OCR_API_KEY 或 AI_GATEWAY_API_KEY。",
                 code="OCR_NOT_CONFIGURED",
                 details={"provider": self.name, "model": self.model},
             )
@@ -103,7 +103,7 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
         try:
             data = _post_json_with_retry(
                 url=self.config.resolved_ocr_base_url.rstrip("/") + "/chat/completions",
-                headers={"Authorization": f"Bearer {self.config.resolved_ocr_api_key}"},
+                headers=_auth_headers(self.config.resolved_ocr_api_key),
                 payload=payload,
                 timeout=self.config.ocr_timeout_seconds,
                 max_retries=self.config.ocr_max_retries,
@@ -120,7 +120,7 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
     def describe_image(self, image_path: Path, mime_type: str | None = None) -> VisionDescriptionResult:
         if not self.is_configured():
             raise ConfigurationError(
-                "真实视觉描述需要配置 OCR_API_KEY、AI_GATEWAY_API_KEY 或 OPENAI_API_KEY。当前不会生成伪描述。",
+                "真实视觉描述需要配置网关地址。若网关需要应用级认证，再配置 OCR_API_KEY 或 AI_GATEWAY_API_KEY。",
                 code="VISION_DESCRIPTION_NOT_CONFIGURED",
                 details={"provider": self.name, "model": self.model},
             )
@@ -155,7 +155,7 @@ class OpenAICompatibleVisionOCRProvider(OCRProvider):
         }
         data = _post_json_with_retry(
             url=self.config.resolved_ocr_base_url.rstrip("/") + "/chat/completions",
-            headers={"Authorization": f"Bearer {self.config.resolved_ocr_api_key}"},
+            headers=_auth_headers(self.config.resolved_ocr_api_key),
             payload=payload,
             timeout=self.config.ocr_timeout_seconds,
             max_retries=self.config.ocr_max_retries,

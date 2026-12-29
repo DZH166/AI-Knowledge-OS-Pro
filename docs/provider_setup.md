@@ -14,11 +14,12 @@
 | Transcription | 否 | 音频/视频转写才需要 |
 | Reranker | 否 | 有真实 HTTP rerank 服务才启用 |
 
-网关地址和全局 Key 到位后，只需要在本机 `.env` 中配置，不要把它们发到公开 issue、PR 或 commit。项目支持先用一个全局网关配置所有 OpenAI-compatible 能力，也支持按能力拆分配置。
+网关地址到位后，只需要在本机 `.env` 中配置，不要把它们发到公开 issue、PR 或 commit。项目支持先用一个全局网关配置所有 OpenAI-compatible 能力，也支持按能力拆分配置。应用 Key 是可选项，网关已经在代理层或本机完成认证时可以留空。
 
 ```text
-AI_GATEWAY_BASE_URL=https://your-gateway.example/v1
-AI_GATEWAY_API_KEY=<your-key>
+AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1
+AI_GATEWAY_API_KEY=
+LLM_MODEL=deepseek-chat
 
 # 可选：以下单独配置会覆盖全局网关
 LLM_BASE_URL=
@@ -46,7 +47,7 @@ RERANK_API_KEY=<your-key>
 
 注意：
 
-- `LLM_API_KEY` 与 `EMBEDDING_API_KEY` 可以是同一个 Key，也可以是两个供应商。
+- `LLM_API_KEY` 与 `EMBEDDING_API_KEY` 可以是同一个 Key，也可以是两个供应商。它们都可以留空，留空时请求不会带 `Authorization` 请求头。
 - 有些模型供应商只提供 Chat，不提供 Embedding；这时 Embedding 需要单独选一家。
 - `EMBEDDING_DIMENSIONS` 必须和模型实际输出维度一致，否则 Qdrant collection 维度会不匹配。
 - 成本字段填“每百万 token 的微美元”（1 美元 = 1,000,000 微美元）；不知道可以留空，系统会标记 `cost_measurement=unknown`。
@@ -65,9 +66,9 @@ Copy-Item .env.example .env
 ```dotenv
 DEMO_MODE=false
 LLM_PROVIDER=openai_compatible
-AI_GATEWAY_BASE_URL=https://your-gateway.example/v1
-LLM_MODEL=your-chat-model
-AI_GATEWAY_API_KEY=在本机填写，不要提交到 Git
+AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1
+LLM_MODEL=deepseek-chat
+AI_GATEWAY_API_KEY=可留空，不要提交到 Git
 
 EMBEDDING_PROVIDER=openai_compatible
 EMBEDDING_BASE_URL=
@@ -95,7 +96,7 @@ python -m app.worker
 
 验证顺序：
 
-1. `GET http://127.0.0.1:8000/api/system/status`：看 `llm`、`embedding`、`qdrant`、`redis` 是否 ready。
+1. `GET http://127.0.0.1:8000/api/system/status`：看 `llm`、`embedding`、`qdrant`、`redis` 是否 ready。这里的 ready 只代表配置和依赖可用，不代表模型回答质量已经完成评测。
 2. `POST /api/system/test-llm`：发一条最小 message，确认模型可调用。
 3. `POST /api/system/test-embedding`：确认维度和向量返回。
 4. 上传一份小文档，确认任务 `completed`、索引 `active`。
@@ -135,3 +136,4 @@ python -m app.worker
 - 真实模式不静默降级；Provider 失败时系统应该明确报错。
 - 公开 demo 必须加认证/限流/预算上限，否则模型接口会被滥用。
 - 录屏前先清空聊天记录和上传的私人资料，或使用专门的 demo 知识空间。
+- 网关地址使用 `127.0.0.1` 时，后端必须运行在同一台机器上。若后端运行在 Docker 容器里，应把地址换成容器可访问的宿主机地址，例如 `host.docker.internal`。

@@ -14,6 +14,7 @@ from app.services.transcription_service import OpenAICompatibleTranscriptionProv
 
 def test_real_mode_llm_embedding_ocr_and_transcription_refuse_without_keys(tmp_path: Path) -> None:
     config = Settings(
+        _env_file=None,
         demo_mode=False,
         llm_api_key=None,
         embedding_api_key=None,
@@ -53,6 +54,7 @@ def test_real_mode_llm_embedding_ocr_and_transcription_refuse_without_keys(tmp_p
 
 def test_gateway_key_configures_openai_compatible_llm_and_embedding() -> None:
     config = Settings(
+        _env_file=None,
         demo_mode=False,
         ai_gateway_api_key="gateway-test-key",
         ai_gateway_base_url="https://gateway.example/v1",
@@ -67,6 +69,48 @@ def test_gateway_key_configures_openai_compatible_llm_and_embedding() -> None:
     assert embedding.is_configured() is True
     assert config.resolved_llm_base_url == "https://gateway.example/v1"
     assert config.resolved_embedding_base_url == "https://gateway.example/v1"
+
+
+def test_gateway_url_configures_keyless_llm_and_omits_authorization_header(monkeypatch) -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["headers"] = dict(request.headers)
+        captured["payload"] = request.read()
+        return httpx.Response(
+            200,
+            request=request,
+            json={
+                "model": "deepseek-chat",
+                "choices": [{"message": {"content": "已通过网关返回"}}],
+                "usage": {"prompt_tokens": 3, "completion_tokens": 2},
+            },
+        )
+
+    transport = httpx.MockTransport(handler)
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        provider_module.httpx,
+        "Client",
+        lambda *, timeout: real_client(transport=transport, timeout=timeout),
+    )
+
+    provider = OpenAICompatibleLLMProvider(
+        Settings(
+            _env_file=None,
+            ai_gateway_base_url="https://gateway.example/v1",
+            ai_gateway_api_key=None,
+            llm_api_key=None,
+            llm_model="deepseek-chat",
+        )
+    )
+
+    result = provider.generate(system_prompt="system", user_prompt="question")
+
+    assert provider.is_configured() is True
+    assert result.text == "已通过网关返回"
+    assert "authorization" not in captured["headers"]
+    assert b'"model":"deepseek-chat"' in captured["payload"]
 
 
 def test_rerank_boundary_degrades_without_fake_scores() -> None:

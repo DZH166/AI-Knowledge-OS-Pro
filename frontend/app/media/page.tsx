@@ -84,6 +84,17 @@ export default function MediaLibraryPage() {
         title="媒体资料库"
       />
       {error && <ErrorState message={error} onRetry={load} />}
+      <section className="panel stack">
+        <div className="row between wrap">
+          <div><h2>媒体资料怎么流转</h2><p className="muted">媒体先保存来源和元数据，再按任务处理 OCR、转写、关键帧和视觉描述。</p></div>
+          <span className="pill gray">{filtered.length} 条当前结果</span>
+        </div>
+        <div className="grid cols-3">
+          <div className="card stack"><strong>查看原始资料</strong><span className="muted">打开单条资料可以查看文件、尺寸、时长和处理状态。</span></div>
+          <div className="card stack"><strong>跟踪后台任务</strong><span className="muted">转写和视觉任务不会假装完成，所有状态都能在任务中心查看。</span></div>
+          <div className="card stack"><strong>再进入研究</strong><span className="muted">建立有效版本后，媒体内容才能作为可回溯证据使用。</span></div>
+        </div>
+      </section>
       <section className="grid cols-4">
         <article className="card">
           <span className="muted">资料来源</span>
@@ -128,6 +139,7 @@ export default function MediaLibraryPage() {
             </select>
           </div>
         </div>
+        <p className="muted">当前筛选：{sourceType ? sourceTypeLabel(sourceType) : "全部媒体类型"} · {spaceId ? "已限定知识库" : "全部知识库"}</p>
         {filtered.length === 0 ? (
           <EmptyState
             action={

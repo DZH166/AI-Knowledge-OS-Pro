@@ -187,6 +187,16 @@ class Settings(BaseSettings):
     def resolved_transcription_base_url(self) -> str:
         return self.transcription_base_url if self.transcription_base_url != "https://api.openai.com/v1" else (self.ai_gateway_base_url or self.transcription_base_url)
 
+    @property
+    def gateway_configured(self) -> bool:
+        """A gateway may intentionally authenticate outside the application.
+
+        When no application key is supplied, requests are sent without an
+        Authorization header. This supports local gateways that use network,
+        proxy, or session-level authentication.
+        """
+        return bool(self.ai_gateway_base_url or self.llm_base_url != "https://api.openai.com/v1")
+
 
 @lru_cache
 def get_settings() -> Settings:

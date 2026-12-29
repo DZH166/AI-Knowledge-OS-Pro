@@ -52,7 +52,7 @@ function CapabilityMatrix({ status }: { status: SystemStatus }) {
     { name: "文档上传、解析与学习档案", group: "可直接使用", ready: status.db.ok, note: "依赖本地 SQLite；txt/md/pdf 解析不需要付费模型。" },
     { name: "任务中心、重试和取消", group: "需要本地服务", ready: status.redis.ok && status.worker.ok, note: "需要 Redis 和 Worker；没有 Worker 时仍可看到任务记录。" },
     { name: "语义检索与 RAG 引用", group: "需要本地服务", ready: status.qdrant.ok && status.collection.ok && status.embedding.ok, note: "需要 Qdrant 与真实 Embedding Provider。" },
-    { name: "真实问答", group: "需要真实 Provider", ready: status.llm.ok, note: "需要 LLM API Key；未配置时明确拒绝，不生成假回答。" },
+    { name: "真实问答", group: "需要真实 Provider", ready: status.llm.ok, note: "需要 LLM 网关地址；网关已在外部认证时可以不填应用 Key。" },
     { name: "图片 OCR / 视觉描述", group: "需要真实 Provider", ready: status.ocr.ok, note: "需要 OCR/vision Provider；未配置时返回 OCR_NOT_CONFIGURED。" },
     { name: "音频/视频转写", group: "需要真实 Provider", ready: status.transcription.ok, note: "需要 speech-to-text Provider；未配置时返回 TRANSCRIPTION_NOT_CONFIGURED。" },
     { name: "视频关键帧", group: "需要本地服务", ready: true, note: "需要 FFmpeg/imageio-ffmpeg；Demo 可展示合成关键帧时间线。" },
@@ -106,15 +106,15 @@ function ProviderDiagnostics({ status }: { status: SystemStatus }) {
       name: "LLM Provider",
       status: status.llm.ok,
       impact: "真实问答、项目解释和面试表达生成",
-      fix: "配置兼容 OpenAI 的 LLM provider。未配置时系统必须明确拒绝，不生成假回答。",
-      env: "LLM_API_KEY=<your-llm-api-key>"
+      fix: "配置兼容 OpenAI 的 LLM 网关。网关不需要应用级认证时保持 Key 为空。",
+      env: "AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1"
     },
     {
       name: "Embedding Provider",
       status: status.embedding.ok,
       impact: "真实语义索引和检索",
-      fix: "配置 embedding provider。未配置时真实索引会被阻止，避免写入假向量。",
-      env: "EMBEDDING_API_KEY=<your-embedding-api-key>"
+      fix: "配置 Embedding 网关。未配置时真实索引会被阻止，避免写入假向量。",
+      env: "AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1"
     },
     {
       name: "OCR / Vision Provider",

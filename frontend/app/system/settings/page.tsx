@@ -45,9 +45,9 @@ export default function SettingsPage() {
         <div className="row between wrap">
           <div>
             <h2 id="gateway-title">真实模型网关</h2>
-            <p className="muted">网关就是项目访问大模型的统一地址。地址和 Key 由你之后提供，这里先把接入流程固定下来。</p>
+          <p className="muted">网关就是项目访问大模型的统一地址。你只需要提供网关地址，网关如果已经在外部完成认证，应用里的 Key 可以留空。</p>
           </div>
-          <span className="pill gold">等待网关信息</span>
+          <span className="pill">本地环境配置</span>
         </div>
         <div className="grid cols-3">
           <article className="card stack">
@@ -55,8 +55,8 @@ export default function SettingsPage() {
             <p className="muted">复制项目里的 <code>.env.example</code>，保存为本机专用的 <code>.env</code> 文件。</p>
           </article>
           <article className="card stack">
-            <strong>2. 填写两项信息</strong>
-            <p className="muted">填写 <code>AI_GATEWAY_BASE_URL</code> 和 <code>AI_GATEWAY_API_KEY</code>。Key 只留在本机。</p>
+            <strong>2. 填写网关地址</strong>
+            <p className="muted">填写 <code>AI_GATEWAY_BASE_URL</code>。网关不需要应用级认证时，把 <code>AI_GATEWAY_API_KEY</code> 留空。</p>
           </article>
           <article className="card stack">
             <strong>3. 先做连通性检查</strong>
@@ -65,12 +65,12 @@ export default function SettingsPage() {
         </div>
         <div className="list">
           <div className="list-item">
-            <div className="row between wrap"><strong>现在</strong><span className="pill gold">等待网关地址和 Key</span></div>
-            <span className="muted">可以继续使用演示模式、资料管理、运行记录和成果核对，不需要真实模型。</span>
+            <div className="row between wrap"><strong>现在</strong><span className="pill">已准备本地网关模式</span></div>
+            <span className="muted">当前使用 DeepSeek 模型名作为默认聊天模型，应用不会保存或发送空的 Authorization 头。</span>
           </div>
           <div className="list-item">
             <div className="row between wrap"><strong>你提供信息后</strong><span className="pill gray">本地配置</span></div>
-            <span className="muted">把信息写入被忽略的本地环境文件，我会先做连通性检查，再开启真实问答和检索。</span>
+            <span className="muted">把网关地址写入被忽略的本地环境文件，我会先做连通性检查，再开启真实问答和检索。</span>
           </div>
           <div className="list-item">
             <div className="row between wrap"><strong>验证通过后</strong><span className="pill">真实研究</span></div>
@@ -78,10 +78,10 @@ export default function SettingsPage() {
           </div>
         </div>
         <div className="row wrap">
-          <CopyButton label="复制变量名" value="AI_GATEWAY_BASE_URL=\nAI_GATEWAY_API_KEY=" />
+          <CopyButton label="复制变量模板" value="AI_GATEWAY_BASE_URL=http://127.0.0.1:8788/v1\nAI_GATEWAY_API_KEY=\nLLM_MODEL=deepseek-chat" />
           <Link className="button secondary small" href="/system">打开服务状态</Link>
         </div>
-        <p className="quote">当前没有调用真实模型，也没有保存任何 Key。共享网关配置会被各项能力复用，单独的 LLM、Embedding、OCR 和转写配置仍可覆盖它。</p>
+        <p className="quote">Key 为空时不会发送 Authorization 请求头。共享网关配置会被各项能力复用，单独的 LLM、Embedding、OCR 和转写配置仍可覆盖它。</p>
       </section>
     </div>
   );
