@@ -448,6 +448,11 @@
 .runOverview strong[data-tone="active"] { color: var(--accent-dark); }
 .runOverview strong[data-tone="attention"] { color: var(--gold); }
 .runOverview strong[data-tone="done"] { color: var(--blue); }
+.runFilters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.runFilters label { color: var(--text-soft); font-weight: 700; }
+.runFilters select { min-height: 36px; padding: 0 30px 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface-strong); color: var(--text); }
+.runFilters span { margin-left: auto; }
+.runNextStep { margin: 0; padding: 9px 10px; border-left: 2px solid var(--accent); background: var(--surface-soft); color: var(--text-soft); font-size: 12px; line-height: 1.5; }
 .emptyCard { display: grid; place-items: center; min-height: 240px; padding: 28px; text-align: center; }
 .emptyCard > div { display: grid; justify-items: center; gap: 10px; max-width: 480px; }
 .emptyCard h2, .emptyCard p { margin: 0; }
@@ -457,6 +462,10 @@
 .artifactSheet { display: grid; gap: 32px; padding: clamp(24px, 4vw, 48px); box-shadow: none; }
 .artifactSheet header { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .artifactSheet h1 { font-family: var(--font-display); font-size: clamp(30px, 3.5vw, 44px); font-weight: 680; letter-spacing: -0.018em; line-height: 1.16; }
+.artifactSummary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 18px 0 4px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--line); }
+.artifactSummary div { display: grid; gap: 4px; padding: 11px 12px; background: var(--surface-soft); }
+.artifactSummary strong { color: var(--text); font-family: var(--font-mono); font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+.artifactSummary span { color: var(--muted); font-size: 11px; }
 .artifactBody { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-soft); line-height: 1.75; }
 .claimList { display: grid; gap: 16px; }
 .claim { display: grid; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
@@ -583,6 +592,8 @@
   .workflowSteps li { border-left: 0; border-top: 1px solid var(--line); padding: 10px 4px 4px; }
   .workflowSteps li::after { display: none; }
   .runOverview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .artifactSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .runFilters span { width: 100%; margin-left: 0; }
   .journeyPanel[data-enabled="false"] .journeyIntro { flex-direction: row; align-items: center; gap: 12px; }
   .journeyPanel[data-enabled="false"] .journeyIntro h2 { margin: 0; font-size: 14px; line-height: 1.5; }
   .journeyPanel[data-enabled="false"] .journeyIntro p:last-child { display: none; }

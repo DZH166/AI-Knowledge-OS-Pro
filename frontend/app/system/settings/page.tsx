@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Settings } from "lucide-react";
 
-import { PageHeader } from "@/components/ui";
+import { CopyButton, PageHeader } from "@/components/ui";
 
 export default function SettingsPage() {
   return (
@@ -62,6 +62,24 @@ export default function SettingsPage() {
             <strong>3. 先做连通性检查</strong>
             <p className="muted">通过“模型与服务”页面检测配置，确认后再进行真实问答、检索和媒体处理。</p>
           </article>
+        </div>
+        <div className="list">
+          <div className="list-item">
+            <div className="row between wrap"><strong>现在</strong><span className="pill gold">等待网关地址和 Key</span></div>
+            <span className="muted">可以继续使用演示模式、资料管理、运行记录和成果核对，不需要真实模型。</span>
+          </div>
+          <div className="list-item">
+            <div className="row between wrap"><strong>你提供信息后</strong><span className="pill gray">本地配置</span></div>
+            <span className="muted">把信息写入被忽略的本地环境文件，我会先做连通性检查，再开启真实问答和检索。</span>
+          </div>
+          <div className="list-item">
+            <div className="row between wrap"><strong>验证通过后</strong><span className="pill">真实研究</span></div>
+            <span className="muted">先测试语言模型和向量模型，再验证引用、OCR 与转写能力，最后才进行真实资料处理。</span>
+          </div>
+        </div>
+        <div className="row wrap">
+          <CopyButton label="复制变量名" value="AI_GATEWAY_BASE_URL=\nAI_GATEWAY_API_KEY=" />
+          <Link className="button secondary small" href="/system">打开服务状态</Link>
         </div>
         <p className="quote">当前没有调用真实模型，也没有保存任何 Key。共享网关配置会被各项能力复用，单独的 LLM、Embedding、OCR 和转写配置仍可覆盖它。</p>
       </section>

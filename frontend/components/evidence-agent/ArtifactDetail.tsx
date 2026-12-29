@@ -22,6 +22,7 @@ import { ArtifactBody } from "./ArtifactBody";
 import presentationStyles from "./EvidencePresentation.module.css";
 import { EvidenceDetail } from "./EvidenceDetail";
 import { EvidencePanel } from "./EvidencePanel";
+import { CopyButton } from "@/components/ui";
 
 type DemoEvidence = Artifact["claims"][number]["evidence_refs"][number];
 type LoadedArtifact =
@@ -152,6 +153,7 @@ export function ArtifactDetail() {
   }
 
   const artifact = presentArtifact(loadedArtifact);
+  const referenceCount = artifact.claims.reduce((total, claim) => total + claim.references.length, 0);
 
   return (
     <div className={styles.page}>
@@ -171,11 +173,18 @@ export function ArtifactDetail() {
             <p className={styles.kicker}>{recording ? "演示成果" : "已核验成果 · 生产数据"}</p>
             <h1>{artifact.title}</h1>
             <p className={styles.lead}>{artifact.meta} · {artifact.claims.length} 条事实结论</p>
+            <section aria-label="成果摘要" className={styles.artifactSummary}>
+              <div><strong>{artifact.claims.length}</strong><span>条结论</span></div>
+              <div><strong>{referenceCount}</strong><span>条引用</span></div>
+              <div><strong>{artifact.gaps.length}</strong><span>个证据缺口</span></div>
+              <div><strong>{recording ? "演示" : "生产"}</strong><span>数据来源</span></div>
+            </section>
             <div className={styles.actionRow}>
               <Link className={styles.quietAction} href={`/runs/${encodeURIComponent(artifact.producingRunId)}${recording ? "?demo=1" : ""}`}>
                 查看研究过程 <ExternalLink aria-hidden="true" size={14} />
               </Link>
               {!recording && <button className={styles.quietAction} type="button" onClick={() => setFeedbackTarget(null)}>反馈这份成果</button>}
+              <CopyButton label="复制成果编号" value={artifactId} />
             </div>
           </header>
 
