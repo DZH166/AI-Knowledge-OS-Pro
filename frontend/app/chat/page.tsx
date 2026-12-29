@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { KnowledgeChat } from "@/components/KnowledgeChat";
-import { EmptyState, ErrorState, PageHeader } from "@/components/ui";
+import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from "@/components/ui";
 import Link from "next/link";
 import { api, formatDate, statusLabel } from "@/services/api";
 import type { KnowledgeSpace, QALog } from "@/types/api";
@@ -61,5 +61,5 @@ function ChatContent() {
 }
 
 export default function ChatPage() {
-  return <Suspense fallback={null}><ChatContent /></Suspense>;
+  return <Suspense fallback={<div className="page"><LoadingSkeleton lines={5} /></div>}><ChatContent /></Suspense>;
 }

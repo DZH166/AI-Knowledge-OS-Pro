@@ -68,7 +68,7 @@ export default function DashboardPage() {
             上传资料
           </Link>
         }
-        description="开发者诊断视图：先确认系统可用性与任务状态，再从性能面板核对接口耗时、请求缓存和交互反馈。"
+        description="从任务、资料和研究成果开始，逐步把问题变成可以回到原文核对的结论。"
         eyebrow="个人 AI 学习工作台"
         title="学习工作台"
       />
