@@ -224,6 +224,26 @@ function WorkbenchContent() {
     const keyword = deferredSourceQuery.trim().toLocaleLowerCase();
     return keyword ? visibleSources.filter((source) => `${sourceTitle(source)} ${sourceTypeLabel(source.source_type)}`.toLocaleLowerCase().includes(keyword)) : visibleSources;
   }, [visibleSources, deferredSourceQuery]);
+  const workflowStage = submitting
+    ? 4
+    : !goal.trim()
+      ? 1
+      : !spaceId || activeSources.length === 0 || (journeyEnabled && selectedSourceIds.length < 3)
+        ? 2
+        : readiness.state === "checking" || readiness.state === "unknown"
+          ? 3
+          : 4;
+  const goalTemplates = journeyEnabled
+    ? [
+      "比较三份资料的核心方案，给出推荐结论并列出风险。",
+      "比较三份资料的实施成本、限制和适用场景，标出冲突证据。",
+      "判断这三份资料能否支持当前决策，并列出仍需补充的证据。"
+    ]
+    : [
+      "验证一个关键事实，列出支持证据、反驳证据和证据缺口。",
+      "总结项目的核心设计，并为每个结论附上可回到原文的位置。",
+      "围绕一个技术问题给出建议，明确依据、限制和不确定内容。"
+    ];
 
   function rememberPending(pending: PendingSubmission, useRecording: boolean) {
     pendingSubmission.current = { ...pendingSubmission.current, [useRecording ? "recording" : "real"]: pending };
@@ -430,11 +450,12 @@ function WorkbenchContent() {
           <span className={styles.workflowEyebrow}>从问题到证据</span>
           <strong>一条可回放的研究路径</strong>
         </div>
-        <ol className={styles.workflowSteps}>
-          <li data-active="true"><span>01</span><strong>提出问题</strong><small>明确目标</small></li>
-          <li><span>02</span><strong>固定资料</strong><small>限定范围</small></li>
-          <li><span>03</span><strong>检查证据</strong><small>逐条核对</small></li>
-          <li><span>04</span><strong>生成成果</strong><small>带引用交付</small></li>
+        <ol aria-label={`当前研究步骤 ${workflowStage} / 4`} className={styles.workflowSteps}>
+          {["提出问题", "固定资料", "检查证据", "生成成果"].map((label, index) => (
+            <li aria-current={workflowStage === index + 1 ? "step" : undefined} data-active={workflowStage === index + 1} data-complete={workflowStage > index + 1} key={label}>
+              <span>{String(index + 1).padStart(2, "0")}</span><strong>{label}</strong><small>{["明确目标", "限定范围", "逐条核对", "带引用交付"][index]}</small>
+            </li>
+          ))}
         </ol>
       </section>
 
@@ -514,6 +535,12 @@ function WorkbenchContent() {
               required
               value={goal}
             />
+            <div aria-label="研究目标模板" className={styles.goalTemplates}>
+              <span>可以从这里开始</span>
+              {goalTemplates.map((template) => (
+                <button className={styles.templateButton} key={template} onClick={() => { setGoal(template); markDraftEdited(); goalRef.current?.focus(); }} type="button">{template}</button>
+              ))}
+            </div>
             <small id="goal-help">最多 4000 字；{journeyEnabled ? "还会加上比较维度和证据要求，合计不能超出上限。" : "描述需要验证的事实与最终决策。"}系统不会展示或保存模型的隐藏思维过程。按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 直接提交。</small>
           </div>
 

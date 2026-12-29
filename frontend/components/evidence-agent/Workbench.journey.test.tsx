@@ -13,5 +13,7 @@ describe("Workbench first research", () => {
     expect(markup).toContain("开始三资料对比");
     expect(markup).toContain("研究目标");
     expect(markup).toContain("开始研究");
+    expect(markup).toContain("当前研究步骤 2 / 4");
+    expect(markup).toContain("可以从这里开始");
   });
 });
