@@ -58,4 +58,15 @@ describe("three-source comparison preparation", () => {
     expect(markup).toContain("请切换到含三份示例资料的研究空间");
     expect(markup).not.toContain('href="/upload?space_id=9002');
   });
+
+  it("shows a visual preparation percentage based on evidence, scope and readiness", () => {
+    const markup = renderToStaticMarkup(createElement(ResearchJourneyPanel, {
+      activeSourceCount: 2, enabled: true, onToggle: vi.fn(), readiness: { state: "ready" },
+      selectedSourceCount: 1, spaceId: 7, totalSourceCount: 2
+    }));
+
+    expect(markup).toContain("准备完成度");
+    expect(markup).toContain("67%");
+    expect(markup).toContain('aria-label="对比研究完成度 67%"');
+  });
 });

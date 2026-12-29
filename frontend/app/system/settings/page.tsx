@@ -41,6 +41,30 @@ export default function SettingsPage() {
           <p className="quote">发布包必须排除 `.env`、数据库、uploads、logs、node_modules、.next 和缓存。</p>
         </article>
       </section>
+      <section className="panel stack" aria-labelledby="gateway-title">
+        <div className="row between wrap">
+          <div>
+            <h2 id="gateway-title">真实模型网关</h2>
+            <p className="muted">网关就是项目访问大模型的统一地址。地址和 Key 由你之后提供，这里先把接入流程固定下来。</p>
+          </div>
+          <span className="pill gold">等待网关信息</span>
+        </div>
+        <div className="grid cols-3">
+          <article className="card stack">
+            <strong>1. 创建本地配置</strong>
+            <p className="muted">复制项目里的 <code>.env.example</code>，保存为本机专用的 <code>.env</code> 文件。</p>
+          </article>
+          <article className="card stack">
+            <strong>2. 填写两项信息</strong>
+            <p className="muted">填写 <code>AI_GATEWAY_BASE_URL</code> 和 <code>AI_GATEWAY_API_KEY</code>。Key 只留在本机。</p>
+          </article>
+          <article className="card stack">
+            <strong>3. 先做连通性检查</strong>
+            <p className="muted">通过“模型与服务”页面检测配置，确认后再进行真实问答、检索和媒体处理。</p>
+          </article>
+        </div>
+        <p className="quote">当前没有调用真实模型，也没有保存任何 Key。共享网关配置会被各项能力复用，单独的 LLM、Embedding、OCR 和转写配置仍可覆盖它。</p>
+      </section>
     </div>
   );
 }

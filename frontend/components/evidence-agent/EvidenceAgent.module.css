@@ -172,9 +172,18 @@
 .journeyIntro p:last-child { max-width: 70ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
 .journeyIntro .secondaryAction { flex: none; }
 .journeySteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; padding: 18px 0 0; border-top: 1px solid var(--line); list-style: none; }
-.journeySteps li { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.journeyProgress { display: grid; grid-template-columns: auto minmax(120px, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); }
+.progressCopy { display: flex; align-items: baseline; gap: 8px; min-width: 126px; }
+.progressCopy strong { color: var(--text-soft); font-size: 12px; }
+.progressCopy span { color: var(--accent-dark); font-family: var(--font-mono); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.progressTrack { height: 7px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.progressTrack span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 220ms ease; }
+.journeyProgress small { color: var(--muted); font-size: 11px; }
+.journeySteps li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 6px 9px; min-width: 0; }
+.stepIndex { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+.journeySteps li[data-complete="true"] .stepIndex { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
 .journeySteps strong { color: var(--text-soft); font-size: 13px; }
-.journeySteps span { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.journeySteps li > span:not(.stepIndex) { grid-column: 2; color: var(--muted); font-size: 12px; line-height: 1.6; }
 .journeySteps a { margin-left: 5px; color: var(--accent-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 .workbenchGrid {
@@ -422,6 +431,17 @@
 .indexCard h2, .indexCard p { margin: 0; }
 .indexCard p { color: var(--muted); }
 .indexCardFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; }
+.runCardMetrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--line); }
+.runCardMetrics span { display: grid; gap: 3px; min-width: 0; padding: 9px 10px; background: var(--surface-soft); }
+.runCardMetrics strong { overflow-wrap: anywhere; color: var(--text-soft); font-size: 12px; font-weight: 750; }
+.runCardMetrics small { color: var(--muted); font-size: 10px; }
+.runOverview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); }
+.runOverview div { display: grid; gap: 5px; min-width: 0; padding: 14px 16px; background: var(--surface-strong); }
+.runOverview span { color: var(--muted); font-size: 11px; }
+.runOverview strong { color: var(--text); font-family: var(--font-mono); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.runOverview strong[data-tone="active"] { color: var(--accent-dark); }
+.runOverview strong[data-tone="attention"] { color: var(--gold); }
+.runOverview strong[data-tone="done"] { color: var(--blue); }
 .emptyCard { display: grid; place-items: center; min-height: 240px; padding: 28px; text-align: center; }
 .emptyCard > div { display: grid; justify-items: center; gap: 10px; max-width: 480px; }
 .emptyCard h2, .emptyCard p { margin: 0; }
@@ -528,6 +548,9 @@
   .journeyIntro { align-items: flex-start; flex-direction: column; }
   .journeySteps { grid-template-columns: 1fr; gap: 15px; }
   .journeyPanel { padding: 22px 20px; }
+  .journeyProgress { grid-template-columns: 1fr auto; }
+  .progressTrack { grid-column: 1 / -1; grid-row: 2; }
+  .journeyProgress small { grid-column: 1 / -1; grid-row: 3; }
   .workbenchGrid, .artifactLayout, .runWorkspace { grid-template-columns: 1fr; }
   .formCard { grid-template-columns: 1fr; }
   .scopePicker { grid-column: 1; grid-row: auto; }
@@ -553,6 +576,7 @@
   .workflowSteps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .workflowSteps li { border-left: 0; border-top: 1px solid var(--line); padding: 10px 4px 4px; }
   .workflowSteps li::after { display: none; }
+  .runOverview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .journeyPanel[data-enabled="false"] .journeyIntro { flex-direction: row; align-items: center; gap: 12px; }
   .journeyPanel[data-enabled="false"] .journeyIntro h2 { margin: 0; font-size: 14px; line-height: 1.5; }
   .journeyPanel[data-enabled="false"] .journeyIntro p:last-child { display: none; }
