@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import json
 import platform
+import time
 from datetime import datetime, timedelta, timezone
+
+import httpx
 
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
@@ -126,6 +129,31 @@ class SystemService:
         except Exception as exc:
             return SystemTestResponse(ok=False, status="LLM_TEST_FAILED", message=str(exc))
         return SystemTestResponse(ok=True, status="ready", message="LLM 测试成功。", details={"preview": answer[:120]})
+
+    def test_gateway(self) -> SystemTestResponse:
+        """Probe /models without sending a completion request."""
+        if settings.demo_mode:
+            return SystemTestResponse(ok=True, status="demo", message="DEMO_MODE 不需要真实网关。")
+        base_url = settings.resolved_llm_base_url.rstrip("/")
+        started = time.perf_counter()
+        headers = {"Authorization": f"Bearer {settings.resolved_llm_api_key}"} if settings.resolved_llm_api_key else {}
+        try:
+            response = httpx.get(f"{base_url}/models", headers=headers, timeout=min(settings.llm_timeout_seconds, 10))
+        except Exception as exc:
+            return SystemTestResponse(ok=False, status="unreachable", message="网关地址不可达。", details={"endpoint": base_url, "error": type(exc).__name__, "latency_ms": int((time.perf_counter() - started) * 1000)})
+        visible_models: list[str] = []
+        try:
+            payload = response.json()
+            if isinstance(payload, dict) and isinstance(payload.get("data"), list):
+                visible_models = [str(item.get("id")) for item in payload["data"] if isinstance(item, dict) and item.get("id")]
+        except ValueError:
+            pass
+        details = {"endpoint": base_url, "http_status": response.status_code, "visible_models": visible_models, "latency_ms": int((time.perf_counter() - started) * 1000)}
+        if response.status_code in {401, 403}:
+            return SystemTestResponse(ok=False, status="auth_required", message="网关可达，但模型列表需要认证。", details=details)
+        if not response.is_success:
+            return SystemTestResponse(ok=False, status="failed", message="网关返回了错误状态。", details=details)
+        return SystemTestResponse(ok=True, status="ready", message="网关连接正常，模型列表可读取。", details=details)
 
     def test_embedding(self) -> SystemTestResponse:
         try:

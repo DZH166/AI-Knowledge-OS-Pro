@@ -263,6 +263,7 @@ export const api = {
   performanceSlow: (options?: ApiRequestOptions) => request<PerformanceRequestRecord[]>("/api/system/performance/slow", undefined, { ttlMs: 5000, ...options }),
   performanceSummary: (options?: ApiRequestOptions) => request<PerformanceSummary>("/api/system/performance/summary", undefined, { ttlMs: 5000, ...options }),
   testLlm: () => request<SystemTestResponse>("/api/system/test-llm", { method: "POST" }),
+  testGateway: () => request<SystemTestResponse>("/api/system/test-gateway", { method: "POST" }),
   testEmbedding: () => request<SystemTestResponse>("/api/system/test-embedding", { method: "POST" }),
   testQdrant: () => request<SystemTestResponse>("/api/system/test-qdrant", { method: "POST" }),
   listSpaces: () => request<KnowledgeSpace[]>("/api/knowledge-spaces"),

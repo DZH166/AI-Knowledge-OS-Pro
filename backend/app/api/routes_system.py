@@ -28,6 +28,11 @@ def test_llm() -> SystemTestResponse:
     return system_service.test_llm()
 
 
+@router.post("/test-gateway", response_model=SystemTestResponse)
+def test_gateway() -> SystemTestResponse:
+    return system_service.test_gateway()
+
+
 @router.post("/test-embedding", response_model=SystemTestResponse)
 def test_embedding() -> SystemTestResponse:
     return system_service.test_embedding()

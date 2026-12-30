@@ -105,7 +105,7 @@ function CapabilityMatrix({ status }: { status: SystemStatus }) {
   );
 }
 
-function ProviderDiagnostics({ status }: { status: SystemStatus }) {
+function ProviderDiagnostics({ status, onGatewayTest, gatewayTesting }: { status: SystemStatus; onGatewayTest: () => void; gatewayTesting: boolean }) {
   const checks = [
     {
       name: "Redis / Worker",
@@ -174,6 +174,11 @@ function ProviderDiagnostics({ status }: { status: SystemStatus }) {
               <code>{item.env.split("=")[0]}</code>
               <CopyButton label="复制示例" value={item.env} />
             </div>
+            {item.name === "LLM Provider" && (
+              <button className="button secondary small" disabled={gatewayTesting} onClick={onGatewayTest} type="button">
+                {gatewayTesting ? "检查网关中" : "只读检查网关"}
+              </button>
+            )}
           </article>
         ))}
       </div>
@@ -188,6 +193,8 @@ export default function SystemPage() {
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [gatewayTesting, setGatewayTesting] = useState(false);
+  const [gatewayResult, setGatewayResult] = useState<SystemTestResponse | null>(null);
 
   async function load() {
     setError("");
@@ -216,6 +223,18 @@ export default function SystemPage() {
       setError(exc instanceof Error ? exc.message : "检测失败");
     } finally {
       setTesting(false);
+    }
+  }
+
+  async function runGatewayTest() {
+    setGatewayTesting(true);
+    setError("");
+    try {
+      setGatewayResult(await api.testGateway());
+    } catch (exc) {
+      setError(exc instanceof Error ? exc.message : "网关检测失败");
+    } finally {
+      setGatewayTesting(false);
     }
   }
 
@@ -277,7 +296,8 @@ export default function SystemPage() {
             <StatusCard title="文档索引" status={status.index} />
           </section>
           <CapabilityMatrix status={status} />
-          <ProviderDiagnostics status={status} />
+          <ProviderDiagnostics gatewayTesting={gatewayTesting} onGatewayTest={runGatewayTest} status={status} />
+          {gatewayResult && <span className={gatewayResult.ok ? "pill" : "pill rose"}>{gatewayResult.message}{gatewayResult.details.http_status ? `（HTTP ${gatewayResult.details.http_status}）` : ""}</span>}
           {testResult && <span className={testResult.ok ? "pill" : "pill rose"}>{testResult.message}</span>}
         </>
       )}
