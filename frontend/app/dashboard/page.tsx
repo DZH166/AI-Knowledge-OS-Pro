@@ -112,6 +112,27 @@ export default function DashboardPage() {
             <MetricCard icon={<GraduationCap size={18} />} label="待复习" value={learning?.review_needed_count ?? 0} />
           </section>
 
+          <section aria-labelledby="evidence-loop-title" className="panel stack dashboard-section evidence-loop">
+            <div className="row between wrap">
+              <div>
+                <p className="eyebrow">看懂产品闭环</p>
+                <h2 id="evidence-loop-title">从资料到可引用结论</h2>
+                <p className="muted">每一步都有状态和入口，方便操作，也方便在面试中讲清楚系统如何把 RAG 做成可靠的 Agent。</p>
+              </div>
+              <Link className="button secondary small" href="/workbench">
+                打开研究工作台
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+            <div className="evidence-loop-track">
+              <LoopStep index="01" icon={<UploadCloud size={19} />} title="接入资料" note={`${summary.document_count} 份文档，支持多种来源`} href="/upload" />
+              <span aria-hidden="true" className="evidence-loop-connector" />
+              <LoopStep index="02" icon={<ServerCog size={19} />} title="后台处理" note={`${taskStats.active} 个处理中，自动切片与建索引`} href="/tasks" />
+              <span aria-hidden="true" className="evidence-loop-connector" />
+              <LoopStep index="03" icon={<FileText size={19} />} title="核对成果" note={`${summary.qa_count} 条问答，结论带来源定位`} href="/artifacts" />
+            </div>
+          </section>
+
           <section className="grid cols-2 dashboard-section">
             <article className="panel stack capability-bars">
               <div className="row between wrap">
@@ -223,6 +244,18 @@ function ActionLink({ href, icon, label, note }: { href: string; icon: ReactNode
       <span>{icon}</span>
       <strong>{label}</strong>
       <small>{note}</small>
+    </Link>
+  );
+}
+
+function LoopStep({ index, icon, title, note, href }: { index: string; icon: ReactNode; title: string; note: string; href: string }) {
+  return (
+    <Link className="evidence-loop-step" href={href}>
+      <span className="evidence-loop-index">{index}</span>
+      <span className="evidence-loop-icon">{icon}</span>
+      <strong>{title}</strong>
+      <small>{note}</small>
+      <span className="evidence-loop-link">进入 <ArrowRight aria-hidden="true" size={13} /></span>
     </Link>
   );
 }

@@ -495,7 +495,7 @@ test.describe("V5 Evidence Agent product loop", () => {
       created_at: "2026-08-15T10:00:00Z",
       updated_at: "2026-08-15T11:00:00Z"
     })));
-    await page.route("**/api/ingestion-jobs", async (route) => route.fulfill(fulfill([])));
+    await page.route("**/api/ingestion-jobs**", async (route) => route.fulfill(fulfill([])));
     await page.route("**/api/media/sources/2", async (route) => route.fulfill(fulfill({
       id: 2,
       space_id: 1,
@@ -673,7 +673,7 @@ test.describe("V5 Evidence Agent product loop", () => {
         body: JSON.stringify({ success: true, data: spaces, error: null, request_id: "request-spaces" })
       });
     });
-    await page.route("**/api/media/sources", async (route) => {
+    await page.route("**/api/media/sources**", async (route) => {
       await route.fulfill({
         contentType: "application/json",
         headers: { "access-control-allow-origin": "*" },
@@ -819,7 +819,7 @@ test.describe("V5 Evidence Agent product loop", () => {
       created_at: "2026-08-15T10:00:00Z",
       updated_at: "2026-08-15T10:00:00Z"
     }], "code-spaces")));
-    await page.route("**/api/media/sources", async (route) => route.fulfill(envelope([codeSource], "code-sources")));
+    await page.route("**/api/media/sources**", async (route) => route.fulfill(envelope([codeSource], "code-sources")));
     await page.route("**/api/code-repositories/44", async (route) => route.fulfill(envelope(codeSource, "code-source-detail")));
     await page.route("**/api/code-repositories", async (route) => route.fulfill(envelope([codeSource], "code-source-list")));
 

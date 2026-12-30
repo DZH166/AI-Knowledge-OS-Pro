@@ -19,7 +19,7 @@ test("a failed detail read keeps the question and retries the created run withou
   await page.route("**/api/knowledge-spaces", (route) => route.fulfill(respond([
     { id: 7, name: "测试空间", description: "", created_at: "2026-09-23T00:00:00Z", updated_at: "2026-09-23T00:00:00Z" }
   ])));
-  await page.route("**/api/media/sources", (route) => route.fulfill(respond([availableSource])));
+  await page.route("**/api/media/sources**", (route) => route.fulfill(respond([availableSource])));
   await page.route("**/api/v1/evidence-runs", async (route) => {
     posts.push(route.request().postDataJSON());
     await route.fulfill(respond({
@@ -70,7 +70,7 @@ test("an uncertain create response retries with the same request identity", asyn
   await page.route("**/api/knowledge-spaces", (route) => route.fulfill(respond([{
     id: 7, name: "测试空间", created_at: "2026-09-23T00:00:00Z", updated_at: "2026-09-23T00:00:00Z"
   }])));
-  await page.route("**/api/media/sources", (route) => route.fulfill(respond([availableSource])));
+  await page.route("**/api/media/sources**", (route) => route.fulfill(respond([availableSource])));
   await page.route("**/api/v1/evidence-runs", async (route) => {
     requestIds.push(route.request().postDataJSON().request_id);
     if (requestIds.length === 1) {

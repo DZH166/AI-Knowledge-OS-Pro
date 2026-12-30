@@ -32,8 +32,8 @@ async function catalog(page: Page, initialSources = [source(71), source(72), sou
   const spaces = [7, 8].map((id) => ({ id, name: `研究空间 ${id}`, description: "",
     created_at: "2026-10-02T00:00:00Z", updated_at: "2026-10-02T00:00:00Z" }));
   await page.route("**/api/knowledge-spaces", (route) => route.fulfill(respond(spaces)));
-  await page.route("**/api/media/sources", (route) => route.fulfill(respond(sources)));
-  await page.route("**/api/documents", (route) => route.fulfill(respond([])));
+  await page.route("**/api/media/sources**", (route) => route.fulfill(respond(sources)));
+  await page.route("**/api/documents**", (route) => route.fulfill(respond([])));
   await page.route("**/api/onboarding", (route) => route.fulfill(respond({ steps: {} })));
   await page.route("**/api/system/status", (route) => route.fulfill(respond({
     llm: { ok: true, status: "configured" }, embedding: { ok: true, status: "configured" },

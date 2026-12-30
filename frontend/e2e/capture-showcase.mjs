@@ -114,7 +114,7 @@ try {
     headers: { "access-control-allow-origin": "*" },
     body: JSON.stringify({ success: true, data: spaces, error: null, request_id: "showcase-spaces" })
   }));
-  await page.route("**/api/media/sources", (route) => route.fulfill({
+  await page.route("**/api/media/sources**", (route) => route.fulfill({
     contentType: "application/json",
     headers: { "access-control-allow-origin": "*" },
     body: JSON.stringify({ success: true, data: sources, error: null, request_id: "showcase-sources" })

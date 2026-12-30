@@ -533,7 +533,7 @@ function WorkbenchContent() {
               required
               value={goal}
             />
-            <div aria-label="研究目标模板" className={styles.goalTemplates}>
+            <div aria-label="可选目标模板" className={styles.goalTemplates}>
               <span>可以从这里开始</span>
               {goalTemplates.map((template) => (
                 <button className={styles.templateButton} key={template} onClick={() => { setGoal(template); markDraftEdited(); goalRef.current?.focus(); }} type="button">{template}</button>

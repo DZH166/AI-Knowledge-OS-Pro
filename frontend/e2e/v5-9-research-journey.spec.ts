@@ -23,11 +23,11 @@ test("comparison upload stays in its space and does not show another space's doc
   const spaces = [7, 8].map((id) => ({ id, name: `空间 ${id}`, description: null,
     created_at: "2026-09-26T00:00:00Z", updated_at: "2026-09-26T00:00:00Z" }));
   await page.route("**/api/knowledge-spaces", (route) => route.fulfill(respond(spaces)));
-  await page.route("**/api/documents", (route) => route.fulfill(respond([
+  await page.route("**/api/documents**", (route) => route.fulfill(respond([
     { id: 71, space_id: 7, original_filename: "当前空间资料.pdf", chunk_count: 5, processing_progress: 100 },
     { id: 81, space_id: 8, original_filename: "别的空间资料.pdf", chunk_count: 8, processing_progress: 100 }
   ])));
-  await page.route("**/api/media/sources", (route) => route.fulfill(respond([])));
+  await page.route("**/api/media/sources**", (route) => route.fulfill(respond([])));
   await page.goto("/upload?space_id=7&scenario=compare");
   await expect(page.getByRole("combobox", { name: "本次研究的知识空间" })).toBeDisabled();
   await expect(page.getByText("当前空间资料.pdf")).toBeVisible();

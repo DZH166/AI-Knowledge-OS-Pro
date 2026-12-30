@@ -13,8 +13,8 @@ const markdown = "# 对比结论\n\n| 方案 | 条件 | 证据 | 限制 | 成本
 async function uploadCatalog(page: Page) {
   await page.route("**/api/knowledge-spaces", (route) => route.fulfill(respond([{ id: 7, name: "受控上传空间", description: "",
     created_at: "2026-10-13T00:00:00Z", updated_at: "2026-10-13T00:00:00Z" }])));
-  await page.route("**/api/documents", (route) => route.fulfill(respond([])));
-  await page.route("**/api/media/sources", (route) => route.fulfill(respond([])));
+  await page.route("**/api/documents**", (route) => route.fulfill(respond([])));
+  await page.route("**/api/media/sources**", (route) => route.fulfill(respond([])));
   await page.route("**/api/onboarding", (route) => route.fulfill(respond({ steps: { upload_document: true } })));
   await page.route("**/api/documents/upload", (route) => route.fulfill(respond({ document: { id: 42, space_id: 7,
     original_filename: "受控资料.md", processing_progress: 0, chunk_count: 0,
