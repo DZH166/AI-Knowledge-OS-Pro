@@ -10,7 +10,7 @@ This section reflects the latest repository review on 2026-12-30. It takes prece
 - The API has a loopback-oriented Host allowlist. The frontend adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers.
 - Docker Compose published ports are bound to `127.0.0.1` by default. This keeps Redis, Qdrant, the API and the frontend off the local network unless a deployment deliberately changes the bindings.
 - Python 3.12 and Node.js 20 are recorded in `.python-version` and `.nvmrc`. The runtime check reports local differences and CI verifies the documented baseline strictly.
-- The main branch currently has 1037 backend tests passing and 4 skipped. The latest local full run completed without failures.
+- The main branch currently has 1038 backend tests passing and 4 skipped. The latest local full run completed without failures.
 - Backend dependency resolution is now pinned in `backend/requirements.lock` with hashes. CI and the backend image install the lock file with `--require-hashes`.
 - Qdrant collection snapshots now have an explicit create/verify/restore command at `scripts/qdrant_snapshot.py`, including a SHA-256 sidecar and a guard against restoring to an unreachable local path.
 - Large list APIs now accept bounded `limit`/`offset` pagination for documents, chunks, ingestion jobs, job events, media sources, chat history and chat sessions. Existing response shapes remain compatible.
