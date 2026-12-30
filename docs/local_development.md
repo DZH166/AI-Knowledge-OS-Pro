@@ -2,6 +2,8 @@
 
 This document describes the current V5.8 local development workflow for AI Knowledge OS Pro.
 
+The repository baseline is Python 3.12 and Node.js 20, recorded in `.python-version` and `.nvmrc`. The local machine may use another compatible version while developing. Run `python scripts/check_runtime_versions.py` to report the difference. CI uses `--strict` against the documented baseline.
+
 V5.8 adds `/evaluations/feedback`: report an issue from a persisted Artifact, review its immutable snapshot,
 then export explicitly selected human-reviewed tuning or holdout samples. The format is separate from the
 fixed 60-case evaluator and does not claim a new model benchmark. For the Windows 26200 Docker socket issue,

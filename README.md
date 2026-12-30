@@ -242,7 +242,7 @@ docker compose --profile demo up --build
 
 ### 手动启动（开发）
 
-要求：Python 3.12、Node.js 20、Docker。
+要求：Python 3.12、Node.js 20、Docker。仓库用 `.python-version` 和 `.nvmrc` 固定推荐版本，当前电脑版本不同可以先用 `python scripts/check_runtime_versions.py` 查看差异。
 
 ```powershell
 git clone https://github.com/DZH166/AI-Knowledge-OS-Pro.git

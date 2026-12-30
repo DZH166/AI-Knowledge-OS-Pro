@@ -48,6 +48,7 @@ REQUIRED_SCRIPTS = (
     "scripts/release.py",
     "scripts/check_secrets.py",
     "scripts/check_repo_clean.py",
+    "scripts/check_runtime_versions.py",
 )
 
 REQUIRED_DOCS = (

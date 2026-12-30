@@ -52,7 +52,7 @@ def test_v4_3_static_quality_gate_scripts_pass(tmp_path) -> None:
     payload = json.loads(quality_report.read_text(encoding="utf-8"))
     assert payload["mode"] == "quick"
     assert payload["status"] == "passed"
-    assert payload["gate_count"] == 10
+    assert payload["gate_count"] == 11
     assert payload["git"]["branch"]
     assert payload["git"]["commit"]
     assert payload["git"]["short_commit"]

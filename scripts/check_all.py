@@ -193,6 +193,7 @@ def frontend_build() -> None:
 
 
 def quick() -> None:
+    run([sys.executable, "scripts/check_runtime_versions.py"], name="runtime versions")
     run([sys.executable, "scripts/check_encoding.py"], name="encoding")
     run([sys.executable, "scripts/check_version.py"], name="version")
     run([sys.executable, "scripts/check_docs_links.py"], name="docs links")
