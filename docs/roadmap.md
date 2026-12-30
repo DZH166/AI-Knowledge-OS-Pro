@@ -1,5 +1,37 @@
 # AI Knowledge OS Pro Roadmap
 
+## Current optimization direction
+
+This section reflects the latest repository review on 2026-12-30. It takes precedence over older planning notes when the same topic appears again.
+
+### Completed in the current review
+
+- RAG demo evaluation now uses a temporary isolated seed database by default. Reports include `database_sha256` and `seed_version`. `check_all --demo` keeps readiness checks and RAG evaluation on separate databases.
+- The API has a loopback-oriented Host allowlist. The frontend adds `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers.
+- Docker Compose published ports are bound to `127.0.0.1` by default. This keeps Redis, Qdrant, the API and the frontend off the local network unless a deployment deliberately changes the bindings.
+- Python 3.12 and Node.js 20 are recorded in `.python-version` and `.nvmrc`. The runtime check reports local differences and CI verifies the documented baseline strictly.
+- The main branch currently has 1030 backend tests passing and 4 skipped. The latest local full run completed without failures.
+
+### Next order
+
+1. **Real service smoke**
+   Run the existing strict runtime with Docker and verify upload, worker completion, Qdrant indexing and citation navigation as one chain. GitHub Actions already contains this path. The current Windows desktop cannot claim a local pass while the Docker daemon is unavailable.
+
+2. **Qdrant backup and restore drill**
+   Extend the storage backup manifest with collection name, vector dimensions and embedding fingerprint. Restore into an empty Qdrant instance and verify that dense retrieval either works or reports the exact rebuild action.
+
+3. **Dependency reproducibility**
+   Add a backend lock file and install it in CI. This may require introducing a lockfile tool such as `uv` or `pip-tools`, so it stays behind the repository's software-install confirmation rule.
+
+4. **Scale the retrieval path**
+   Add cursor pagination to large lists and benchmark a scope-safe FTS5 or equivalent lexical index against the current SQL scan. Keep the existing evidence identity and revision filters as hard boundaries.
+
+5. **Real gateway evaluation**
+   After the gateway exposes a reachable model endpoint, run an opt-in evaluation that records model name, latency, token usage, cost when available, citation completeness and refusal correctness. Synthetic evaluation and real-model evaluation must remain separate reports.
+
+6. **Authentication for shared deployment**
+   The application is still a local single-user workbench. Authentication, workspace authorization, CSRF protection and audit events are required before exposing it to other users or a public network.
+
 ## V1: Foundation RAG
 
 - Knowledge spaces.
