@@ -19,7 +19,7 @@
 | --- | ---: | --- |
 | 后端回归 | 1038 passed / 4 skipped | 本机 + CI |
 | 前端单测 | 210 passed / 49 files | Vitest |
-| 浏览器回归 | 59 / 59 | 生产构建 Chromium，需 Docker 的严格演示链路另行启动 |
+| 严格浏览器回归 | 92 / 92 | Chromium + 隔离 Docker/Redis/RQ/Qdrant 演示链路，使用确定性测试 Provider |
 | 固定 Agent 评测 | 60 / 60，citation completeness 1.0 | **合成固定集，不是真实模型质量** |
 | 中文检索（严格模式） | 24 题，Hit@1/5 = 1.0 | 小样本，不代表开放域 |
 
@@ -29,6 +29,7 @@
 - [架构决策 ADR](docs/adr/README.md)
 - [真实 Provider 配置](docs/provider_setup.md)
 - [全量审查与升级路线图](docs/v5_14_full_audit_20261110/audit_report.md)
+- [V5.9 网关、页面与严格 E2E 验收记录](docs/v5_9_gateway_ui_e2e/acceptance_report.md)
 - [本地启动](README.md#五分钟本地启动)
 
 ## 它解决什么问题
