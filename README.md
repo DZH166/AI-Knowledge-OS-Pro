@@ -337,6 +337,8 @@ python scripts/qdrant_snapshot.py restore --snapshot .pytest_tmp/chunks.snapshot
 
 网关诊断默认只检查模型列表，不发送生成请求。当前本地网关返回 HTTP 401 时，页面会明确显示为需要认证：
 
+系统页的“只读检查网关”按钮使用同一诊断逻辑，不会发送回答请求。
+
 ```powershell
 python scripts/evaluate_gateway.py --base-url http://127.0.0.1:8788/v1 --model deepseek-chat
 python scripts/evaluate_gateway.py --base-url http://127.0.0.1:8788/v1 --model deepseek-chat --run-completion

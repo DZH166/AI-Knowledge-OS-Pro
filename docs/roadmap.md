@@ -15,6 +15,7 @@ This section reflects the latest repository review on 2026-12-30. It takes prece
 - Qdrant collection snapshots now have an explicit create/verify/restore command at `scripts/qdrant_snapshot.py`, including a SHA-256 sidecar and a guard against restoring to an unreachable local path.
 - Large list APIs now accept bounded `limit`/`offset` pagination for documents, chunks, ingestion jobs, job events, media sources, chat history and chat sessions. Existing response shapes remain compatible.
 - Gateway diagnostics now default to a safe `/models` probe. `scripts/evaluate_gateway.py --run-completion` is opt-in for the smallest real generation check.
+- The System page now exposes the same read-only gateway readiness check, so a configured URL and an actually reachable/authenticated gateway are shown as separate states.
 
 ### Next order
 
