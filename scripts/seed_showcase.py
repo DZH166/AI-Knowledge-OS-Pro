@@ -57,6 +57,7 @@ DEMO_EMBEDDING_FINGERPRINT = (
     f"{DEMO_EMBEDDING_DIMENSIONS}::{DEMO_INDEX_VERSION}::cosine-normalized"
 )
 DEMO_QDRANT_COLLECTION = "ai_knowledge_os_v2_openai_compatible_1536_chunks"
+SHOWCASE_SEED_VERSION = "showcase-seed-v1"
 
 
 def showcase_digest(value: str) -> str:

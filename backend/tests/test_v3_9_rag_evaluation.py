@@ -1,6 +1,7 @@
 import subprocess
 import sys
 import json
+import sqlite3
 
 from scripts.seed_demo_data import main as seed_demo_main
 
@@ -74,9 +75,63 @@ def test_demo_rag_evaluation_defaults_to_an_isolated_seed(tmp_path) -> None:
     )
 
     assert "database_source=isolated_seed" in completed.stdout
+    assert "database_sha256=" in completed.stdout
+    assert "seed_version=showcase-seed-v1" in completed.stdout
     assert "qa_logs=2" in completed.stdout
     assert "result=passed" in completed.stdout
     payload = json.loads(report.read_text(encoding="utf-8"))
     assert payload["database_source"] == "isolated_seed"
+    assert len(payload["database_sha256"]) == 64
+    assert payload["seed_version"] == "showcase-seed-v1"
     assert payload["summary"]["qa_logs"] == 2
     assert payload["result"] == "passed"
+
+
+def test_fresh_mode_ignores_an_explicit_mutable_database(tmp_path) -> None:
+    mutable_database = tmp_path / "mutable_showcase.db"
+    report = tmp_path / "fresh_rag_eval.json"
+    with sqlite3.connect(mutable_database) as connection:
+        connection.execute("create table marker (value text)")
+        connection.execute("insert into marker values ('runtime-data')")
+        connection.commit()
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "scripts/evaluate_rag.py",
+            "--demo",
+            "--fresh",
+            "--database-path",
+            str(mutable_database),
+            "--output",
+            str(report),
+        ],
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+
+    assert "database_source=isolated_seed" in completed.stdout
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    assert payload["database_source"] == "isolated_seed"
+    assert payload["seed_version"] == "showcase-seed-v1"
+    assert payload["summary"]["qa_logs"] == 2
+    with sqlite3.connect(mutable_database) as connection:
+        assert connection.execute("select value from marker").fetchone()[0] == "runtime-data"
+
+
+def test_corrupted_seed_record_fails_the_evaluation(tmp_path, monkeypatch) -> None:
+    database = tmp_path / "corrupted_showcase.db"
+    monkeypatch.setattr(sys, "argv", ["seed_demo_data.py", "--database-path", str(database), "--reset"])
+    seed_demo_main()
+    with sqlite3.connect(database) as connection:
+        connection.execute("update qa_logs set retrieval_status = 'success' where id = 1")
+        connection.commit()
+
+    completed = subprocess.run(
+        [sys.executable, "scripts/evaluate_rag.py", "--demo", "--database-path", str(database)],
+        text=True,
+        capture_output=True,
+    )
+
+    assert completed.returncode == 1
+    assert "retrieval_status is 'success'" in completed.stdout

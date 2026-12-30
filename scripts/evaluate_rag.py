@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from contextlib import closing, redirect_stdout
 from dataclasses import dataclass
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -17,6 +18,15 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 DEFAULT_DEMO_DATABASE = ROOT / "backend" / "data" / "demo_showcase.db"
+
+
+def file_sha256(path: Path) -> str:
+    """Return the hash of the exact SQLite file evaluated for provenance."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 @dataclass
@@ -350,11 +360,20 @@ def evaluate_demo_database(database: Path) -> EvaluationResult:
     )
 
 
-def to_report_dict(result: EvaluationResult, database: Path, *, database_source: str = "explicit") -> dict[str, Any]:
+def to_report_dict(
+    result: EvaluationResult,
+    database: Path,
+    *,
+    database_source: str = "explicit",
+    database_sha256: str | None = None,
+    seed_version: str | None = None,
+) -> dict[str, Any]:
     return {
         "mode": "demo",
         "database": str(database),
         "database_source": database_source,
+        "database_sha256": database_sha256,
+        "seed_version": seed_version,
         "result": "passed" if result.passed else "failed",
         "summary": {
             "qa_logs": result.qa_logs,
@@ -385,10 +404,19 @@ def to_report_dict(result: EvaluationResult, database: Path, *, database_source:
     }
 
 
-def print_report(result: EvaluationResult, database: Path, *, database_source: str = "explicit") -> None:
+def print_report(
+    result: EvaluationResult,
+    database: Path,
+    *,
+    database_source: str = "explicit",
+    database_sha256: str | None = None,
+    seed_version: str | None = None,
+) -> None:
     print("rag_evaluation_mode=demo")
     print(f"database={database}")
     print(f"database_source={database_source}")
+    print(f"database_sha256={database_sha256 or 'unavailable'}")
+    print(f"seed_version={seed_version or 'explicit_database'}")
     print(f"qa_logs={result.qa_logs}")
     print(f"grounded_answers={result.grounded_answers}")
     print(f"refusal_answers={result.refusal_answers}")
@@ -437,28 +465,43 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="evidence-rag-eval-") as temp_raw:
         if args.fresh or args.database_path is None:
             database = Path(temp_raw) / "demo_showcase.db"
-            from scripts.seed_showcase import seed
+            from scripts.seed_showcase import SHOWCASE_SEED_VERSION, seed
 
             with redirect_stdout(io.StringIO()):
                 seed(database, reset=True)
             database_source = "isolated_seed"
+            seed_version = SHOWCASE_SEED_VERSION
         else:
             database = args.database_path.resolve()
             database_source = "explicit"
+            seed_version = None
         result = evaluate_demo_database(database)
+        database_sha256 = file_sha256(database)
         if args.output:
             output = args.output.resolve()
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(
                 json.dumps(
-                    to_report_dict(result, database, database_source=database_source),
+                    to_report_dict(
+                        result,
+                        database,
+                        database_source=database_source,
+                        database_sha256=database_sha256,
+                        seed_version=seed_version,
+                    ),
                     ensure_ascii=False,
                     indent=2,
                 ),
                 encoding="utf-8",
             )
             print(f"report={output}")
-        print_report(result, database, database_source=database_source)
+        print_report(
+            result,
+            database,
+            database_source=database_source,
+            database_sha256=database_sha256,
+            seed_version=seed_version,
+        )
 
 
 if __name__ == "__main__":

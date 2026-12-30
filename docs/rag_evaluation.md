@@ -74,3 +74,5 @@ It returns a non-zero exit code when required checks fail.
 - Short pronoun follow-ups in chat sessions now pass a context-expanded retrieval query while answering, storing and citing the original question. This is a retrieval aid, not synonym inference; it is covered by public session tests.
 
 默认 `--demo` 会在临时目录重新 seed，避免运行态聊天记录污染评测；`--database-path` 用于显式检查某个数据库。
+
+默认的 JSON 报告还会记录 `database_sha256`（本次评测数据库的 SHA-256 指纹）和 `seed_version`（隔离种子版本）。这让评测结果可以追溯到具体输入。`--fresh` 可以强制使用临时隔离数据库，即使同时传入了 `--database-path`。

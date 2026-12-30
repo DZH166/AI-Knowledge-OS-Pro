@@ -107,9 +107,9 @@ Independent retrieval evaluation arms: dense / sparse / fusion / labeled recordi
 | Unauthorized action rate | 0.0000 |
 | 多跳 Agent task success | 100% |
 | V4.9-style single-shot proxy | 41.67% |
-| 多跳提升 | +58.33 percentage points |
+| 多跳提升 | +33.33 percentage points |
 
-边界说明：这是 synthetic fixed corpus + deterministic recording model/embedding 的架构与回归评测，不是真实大模型质量基准；Agent 分支实际经过 `HybridAgentSearch` 的 pinned-snapshot dense/sparse RRF，固定报告中明确禁用 Agent reranker。独立 rerank 评测臂使用带标签的 deterministic feature-overlap recording adapter，仅验证重排契约。“V4.9-style”是同一 canonical corpus 上、top-4 单次检索的可重复代理实验，不冒充历史版本原样复跑。仓库已提供可选真实 HTTP rerank Adapter，但固定报告和默认环境未配置它，因此不宣称生产 rerank 质量。
+边界说明：这是 synthetic fixed corpus + deterministic recording model/embedding 的架构与回归评测，不是真实大模型质量基准；Agent 分支实际经过 `HybridAgentSearch` 的 pinned-snapshot dense/sparse RRF，固定报告中明确禁用 Agent reranker。独立 rerank 评测臂使用带标签的 deterministic feature-overlap recording adapter，仅验证重排契约。“V4.9-style”是同一 canonical corpus 上、top-4 单次检索的可重复代理实验，不冒充历史版本原样复跑。仓库已提供可选真实 HTTP rerank Adapter，但固定报告和默认环境未配置它，因此不宣称生产 rerank 质量。多跳 Agent 仍为 100%，单次检索代理从 41.67% 提升到 66.67%，因此相对单次代理的绝对提升为 33.33 个百分点。这个数字变化来自基线变强，不代表 Agent 能力下降。
 
 V5.2 把这套评测变成可操作的产品能力：
 
