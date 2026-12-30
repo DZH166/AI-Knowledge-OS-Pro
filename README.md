@@ -17,7 +17,7 @@
 
 | 可验证结果 | 当前值 | 边界 |
 | --- | ---: | --- |
-| 后端回归 | 1019 passed / 4 skipped | 本机 + CI |
+| 后端回归 | 1030 passed / 4 skipped | 本机 + CI |
 | 前端单测 | 210 passed / 49 files | Vitest |
 | 浏览器回归 | 59 / 59 | 生产构建 Chromium，需 Docker 的严格演示链路另行启动 |
 | 固定 Agent 评测 | 60 / 60，citation completeness 1.0 | **合成固定集，不是真实模型质量** |
