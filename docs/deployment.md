@@ -43,6 +43,7 @@ The following are documentation directions, not completed deployments:
 - Use environment variables or secret managers.
 - Keep upload storage outside Git.
 - Review release archive manifest before publishing.
+- The supplied Compose profile binds published ports to loopback by default. Treat any change to `0.0.0.0` as a deployment security decision that also requires authentication, TLS and Host allowlist changes.
 
 ## Current Limitations
 

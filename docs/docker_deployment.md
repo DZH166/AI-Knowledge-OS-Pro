@@ -2,6 +2,8 @@
 
 Docker Compose is currently used for local supporting services, not a full production application deployment.
 
+All published ports are bound to `127.0.0.1` by default. This keeps the local Redis, Qdrant, API and frontend services off the LAN. If you intentionally deploy behind a reverse proxy or on another machine, change the bindings together with authentication, TLS and the backend Host allowlist. Changing the port binding alone is not a production security setup.
+
 ## Implemented Services
 
 The current Compose file supports:
