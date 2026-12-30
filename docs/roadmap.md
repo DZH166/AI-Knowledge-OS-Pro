@@ -11,6 +11,10 @@ This section reflects the latest repository review on 2026-12-30. It takes prece
 - Docker Compose published ports are bound to `127.0.0.1` by default. This keeps Redis, Qdrant, the API and the frontend off the local network unless a deployment deliberately changes the bindings.
 - Python 3.12 and Node.js 20 are recorded in `.python-version` and `.nvmrc`. The runtime check reports local differences and CI verifies the documented baseline strictly.
 - The main branch currently has 1030 backend tests passing and 4 skipped. The latest local full run completed without failures.
+- Backend dependency resolution is now pinned in `backend/requirements.lock` with hashes. CI and the backend image install the lock file with `--require-hashes`.
+- Qdrant collection snapshots now have an explicit create/verify/restore command at `scripts/qdrant_snapshot.py`, including a SHA-256 sidecar and a guard against restoring to an unreachable local path.
+- Large list APIs now accept bounded `limit`/`offset` pagination for documents, chunks, ingestion jobs, job events, media sources, chat history and chat sessions. Existing response shapes remain compatible.
+- Gateway diagnostics now default to a safe `/models` probe. `scripts/evaluate_gateway.py --run-completion` is opt-in for the smallest real generation check.
 
 ### Next order
 
@@ -18,16 +22,16 @@ This section reflects the latest repository review on 2026-12-30. It takes prece
    Run the existing strict runtime with Docker and verify upload, worker completion, Qdrant indexing and citation navigation as one chain. GitHub Actions already contains this path. The current Windows desktop cannot claim a local pass while the Docker daemon is unavailable.
 
 2. **Qdrant backup and restore drill**
-   Extend the storage backup manifest with collection name, vector dimensions and embedding fingerprint. Restore into an empty Qdrant instance and verify that dense retrieval either works or reports the exact rebuild action.
+   Run `python scripts/qdrant_snapshot.py create --output .pytest_tmp/chunks.snapshot` against a running Qdrant instance, copy the snapshot to a Qdrant-readable object location, then use the `restore` command and run the strict retrieval smoke. The local desktop cannot claim this drill while Docker is unavailable.
 
 3. **Dependency reproducibility**
-   Add a backend lock file and install it in CI. This may require introducing a lockfile tool such as `uv` or `pip-tools`, so it stays behind the repository's software-install confirmation rule.
+   Completed with `backend/requirements.lock`; regenerate with the existing `uv` executable when `requirements.txt` changes.
 
 4. **Scale the retrieval path**
-   Add cursor pagination to large lists and benchmark a scope-safe FTS5 or equivalent lexical index against the current SQL scan. Keep the existing evidence identity and revision filters as hard boundaries.
+   Bounded offset pagination is completed for the main list APIs. The next optimization is a benchmarked scope-safe FTS5 or equivalent lexical index, while keeping evidence identity and revision filters as hard boundaries.
 
 5. **Real gateway evaluation**
-   After the gateway exposes a reachable model endpoint, run an opt-in evaluation that records model name, latency, token usage, cost when available, citation completeness and refusal correctness. Synthetic evaluation and real-model evaluation must remain separate reports.
+   The safe gateway probe is completed. The current local gateway returned HTTP 401 for `/v1/models` without a key, so no generation quality claim is made. After the gateway exposes a reachable model endpoint, run the opt-in completion check and then a separate evaluation that records model name, latency, token usage, cost when available, citation completeness and refusal correctness.
 
 6. **Authentication for shared deployment**
    The application is still a local single-user workbench. Authentication, workspace authorization, CSRF protection and audit events are required before exposing it to other users or a public network.

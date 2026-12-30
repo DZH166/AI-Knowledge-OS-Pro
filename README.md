@@ -321,6 +321,27 @@ python scripts/restore_storage.py --archive backups/evidence-20261107.zip --forc
 
 备份使用 SQLite 在线备份 API，归档内包含逐文件 SHA-256 清单并在创建后立即复核；恢复前会完整验证，且把旧数据库和旧上传目录保留为 `.before-restore-<时间戳>` 副本。能力边界见 [存储完整性与备份](docs/storage_integrity.md)。
 
+后端依赖锁定在 `backend/requirements.lock`，CI 和 Docker 构建会使用带 SHA-256 校验的锁文件。修改 `backend/requirements.txt` 后，可用仓库已有的 `uv` 重新生成：
+
+```powershell
+uv pip compile --generate-hashes backend/requirements.txt --output-file backend/requirements.lock
+```
+
+Qdrant 向量集合可以单独做快照。创建和校验只会操作本地快照文件，恢复时需要给 Qdrant 一个它自己能访问的 `http(s)` 或 `s3` 地址：
+
+```powershell
+python scripts/qdrant_snapshot.py create --output .pytest_tmp/chunks.snapshot
+python scripts/qdrant_snapshot.py verify --snapshot .pytest_tmp/chunks.snapshot
+python scripts/qdrant_snapshot.py restore --snapshot .pytest_tmp/chunks.snapshot --location https://storage.example/chunks.snapshot
+```
+
+网关诊断默认只检查模型列表，不发送生成请求。当前本地网关返回 HTTP 401 时，页面会明确显示为需要认证：
+
+```powershell
+python scripts/evaluate_gateway.py --base-url http://127.0.0.1:8788/v1 --model deepseek-chat
+python scripts/evaluate_gateway.py --base-url http://127.0.0.1:8788/v1 --model deepseek-chat --run-completion
+```
+
 最新全量审查（2026-11-10）与分优先级升级建议见 [审查报告](docs/v5_14_full_audit_20261110/audit_report.md) 和 [升级路线图](docs/v5_14_full_audit_20261110/upgrade_roadmap.md)。
 
 ## 验证

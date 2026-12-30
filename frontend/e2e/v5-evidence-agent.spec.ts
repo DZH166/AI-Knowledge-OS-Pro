@@ -179,6 +179,55 @@ test.describe("V5 Evidence Agent product loop", () => {
     expect(Number(finalView?.last_event_cursor)).toBeGreaterThan(0);
   });
 
+  test("uploads a real document, waits for the worker, and receives a cited answer", async ({ request }) => {
+    test.setTimeout(120_000);
+    const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL;
+    expect(apiBase, "strict live E2E must expose the backend origin").toBeTruthy();
+    const spacesResponse = await request.get(`${apiBase}/api/knowledge-spaces`);
+    expect(spacesResponse.ok()).toBeTruthy();
+    const spaceId = (await spacesResponse.json()).data?.[0]?.id;
+    expect(spaceId).toBeTruthy();
+
+    const marker = `strict-chain-${crypto.randomUUID()}`;
+    const uploadResponse = await request.post(`${apiBase}/api/documents/upload`, {
+      multipart: {
+        space_id: String(spaceId),
+        file: {
+          name: `${marker}.md`,
+          mimeType: "text/markdown",
+          buffer: Buffer.from(`# ${marker}\n\nEvidence OS worker chain marker ${marker} is indexed in Qdrant.`)
+        }
+      }
+    });
+    expect(uploadResponse.status()).toBe(201);
+    const upload = (await uploadResponse.json()).data;
+    expect(upload.job_id).toBeTruthy();
+    expect(upload.document.id).toBeTruthy();
+
+    let job: Record<string, unknown> | undefined;
+    await expect.poll(async () => {
+      const response = await request.get(`${apiBase}/api/ingestion-jobs/${upload.job_id}`);
+      if (!response.ok()) return `http-${response.status()}`;
+      job = (await response.json()).data;
+      return job?.status;
+    }, { timeout: 90_000 }).toBe("completed");
+    expect(job?.error_message).toBeNull();
+
+    const documentResponse = await request.get(`${apiBase}/api/documents/${upload.document.id}`);
+    expect(documentResponse.ok()).toBeTruthy();
+    const document = (await documentResponse.json()).data;
+    expect(document.vector_status).toBe("indexed");
+    expect(document.chunk_count).toBeGreaterThan(0);
+
+    const answerResponse = await request.post(`${apiBase}/api/chat/ask`, {
+      data: { space_id: spaceId, question: `What is the marker ${marker}?`, answer_mode: "normal" }
+    });
+    expect(answerResponse.ok()).toBeTruthy();
+    const answer = (await answerResponse.json()).data;
+    expect(answer.citations.length).toBeGreaterThan(0);
+    expect(answer.citations.some((citation: { document_id?: number }) => citation.document_id === document.id)).toBeTruthy();
+  });
+
   test("returns a structured 404 before starting a missing backend run stream", async ({ request }) => {
     const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL;
     expect(apiBase, "strict live E2E must expose the backend origin").toBeTruthy();

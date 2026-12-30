@@ -57,7 +57,9 @@ class ChatSessionService:
         db.refresh(session)
         return self.to_read(session)
 
-    def list_sessions(self, db: Session, space_id: int | None = None) -> list[ChatSessionRead]:
+    def list_sessions(
+        self, db: Session, space_id: int | None = None, limit: int = 50, offset: int = 0
+    ) -> list[ChatSessionRead]:
         stmt = (
             select(ChatSession)
             .options(selectinload(ChatSession.messages))
@@ -66,7 +68,7 @@ class ChatSessionService:
         )
         if space_id is not None:
             stmt = stmt.where(ChatSession.space_id == space_id)
-        return [self.to_read(session) for session in db.scalars(stmt).all()]
+        return [self.to_read(session) for session in db.scalars(stmt.offset(offset).limit(limit)).all()]
 
     def get_session(self, db: Session, session_id: int) -> ChatSessionRead | None:
         session = db.scalar(

@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -57,11 +59,16 @@ def upload_document(
 
 
 @router.get("", response_model=list[DocumentRead])
-def list_documents(space_id: int | None = None, db: Session = Depends(get_db)) -> list[DocumentRead]:
+def list_documents(
+    space_id: int | None = None,
+    limit: Annotated[int, Query(ge=1, le=200, description="每页返回数量")] = 50,
+    offset: Annotated[int, Query(ge=0, description="跳过数量")] = 0,
+    db: Session = Depends(get_db),
+) -> list[DocumentRead]:
     stmt = select(Document).order_by(Document.created_at.desc())
     if space_id is not None:
         stmt = stmt.where(Document.space_id == space_id)
-    return [_document_read(db, document) for document in db.scalars(stmt).all()]
+    return [_document_read(db, document) for document in db.scalars(stmt.offset(offset).limit(limit)).all()]
 
 
 @router.post("/bulk-delete", response_model=BulkDocumentActionResponse)
@@ -141,11 +148,16 @@ def reindex_document(document_id: int, db: Session = Depends(get_db)) -> Documen
 
 
 @router.get("/{document_id}/chunks", response_model=list[ChunkRead])
-def list_document_chunks(document_id: int, db: Session = Depends(get_db)) -> list[Chunk]:
+def list_document_chunks(
+    document_id: int,
+    limit: Annotated[int, Query(ge=1, le=500, description="每页返回数量")] = 200,
+    offset: Annotated[int, Query(ge=0, description="跳过数量")] = 0,
+    db: Session = Depends(get_db),
+) -> list[Chunk]:
     document = db.get(Document, document_id)
     if document is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="文档不存在。")
-    stmt = select(Chunk).where(Chunk.document_id == document_id).order_by(Chunk.chunk_index.asc())
+    stmt = select(Chunk).where(Chunk.document_id == document_id).order_by(Chunk.chunk_index.asc()).offset(offset).limit(limit)
     return list(db.scalars(stmt).all())
 
 

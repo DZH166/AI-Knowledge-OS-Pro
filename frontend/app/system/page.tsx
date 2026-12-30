@@ -177,7 +177,7 @@ function ProviderDiagnostics({ status }: { status: SystemStatus }) {
           </article>
         ))}
       </div>
-      <p className="quote">Demo 模式只展示工作流和合成数据；真实模式缺少 Provider 时必须明确返回 NOT_CONFIGURED 类错误。</p>
+      <p className="quote">Demo 模式只展示工作流和合成数据；真实模式缺少 Provider 时必须明确返回 NOT_CONFIGURED 类错误。网关“已配置”只代表读取到了地址，是否真的能用还要点击对应的“重新检测”。</p>
     </section>
   );
 }

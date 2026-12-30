@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -16,6 +18,8 @@ router = APIRouter(prefix="/ingestion-jobs", tags=["ingestion-jobs"])
 def list_ingestion_jobs(
     space_id: int | None = None,
     target_type: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=200, description="每页返回数量")] = 50,
+    offset: Annotated[int, Query(ge=0, description="跳过数量")] = 0,
     db: Session = Depends(get_db),
 ) -> list[IngestionJob]:
     stmt = select(IngestionJob).order_by(IngestionJob.created_at.desc())
@@ -23,7 +27,7 @@ def list_ingestion_jobs(
         stmt = stmt.where(IngestionJob.space_id == space_id)
     if target_type is not None:
         stmt = stmt.where(IngestionJob.target_type == target_type)
-    return list(db.scalars(stmt).all())
+    return list(db.scalars(stmt.offset(offset).limit(limit)).all())
 
 
 @router.get("/{job_id}", response_model=IngestionJobRead)
@@ -35,10 +39,15 @@ def get_ingestion_job(job_id: int, db: Session = Depends(get_db)) -> IngestionJo
 
 
 @router.get("/{job_id}/events", response_model=list[JobEventRead])
-def list_ingestion_job_events(job_id: int, db: Session = Depends(get_db)) -> list[JobEvent]:
+def list_ingestion_job_events(
+    job_id: int,
+    limit: Annotated[int, Query(ge=1, le=500, description="每页返回数量")] = 200,
+    offset: Annotated[int, Query(ge=0, description="跳过数量")] = 0,
+    db: Session = Depends(get_db),
+) -> list[JobEvent]:
     if db.get(IngestionJob, job_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="处理任务不存在。")
-    stmt = select(JobEvent).where(JobEvent.job_id == job_id).order_by(JobEvent.created_at.asc(), JobEvent.id.asc())
+    stmt = select(JobEvent).where(JobEvent.job_id == job_id).order_by(JobEvent.created_at.asc(), JobEvent.id.asc()).offset(offset).limit(limit)
     return list(db.scalars(stmt).all())
 
 

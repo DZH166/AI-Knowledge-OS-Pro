@@ -268,7 +268,11 @@ export const api = {
   listSpaces: () => request<KnowledgeSpace[]>("/api/knowledge-spaces"),
   createSpace: (payload: { name: string; description?: string }) =>
     request<KnowledgeSpace>("/api/knowledge-spaces", { method: "POST", body: JSON.stringify(payload) }),
-  listDocuments: (spaceId?: number) => request<DocumentItem[]>(spaceId ? `/api/documents?space_id=${spaceId}` : "/api/documents"),
+  listDocuments: (spaceId?: number, page = 0, pageSize = 50) => {
+    const params = new URLSearchParams({ limit: String(pageSize), offset: String(page * pageSize) });
+    if (spaceId) params.set("space_id", String(spaceId));
+    return request<DocumentItem[]>(`/api/documents?${params.toString()}`);
+  },
   getDocument: (documentId: number) => request<DocumentItem>(`/api/documents/${documentId}`),
   getDocumentChunks: (documentId: number) => request<Chunk[]>(`/api/documents/${documentId}/chunks`),
   updateDocument: (documentId: number, payload: { title?: string; tags?: string[]; summary?: string }) =>
@@ -296,10 +300,12 @@ export const api = {
     request<{ document: DocumentItem; message: string; job_id: number }>(`/api/documents/${documentId}/reparse`, { method: "POST" }),
   reindexDocument: (documentId: number) =>
     request<{ document: DocumentItem; message: string; job_id: number }>(`/api/documents/${documentId}/reindex`, { method: "POST" }),
-  listIngestionJobs: (spaceId?: number, targetType?: string) => {
+  listIngestionJobs: (spaceId?: number, targetType?: string, page = 0, pageSize = 50) => {
     const params = new URLSearchParams();
     if (spaceId) params.set("space_id", String(spaceId));
     if (targetType) params.set("target_type", targetType);
+    params.set("limit", String(pageSize));
+    params.set("offset", String(page * pageSize));
     const query = params.toString();
     return request<IngestionJob[]>(query ? `/api/ingestion-jobs?${query}` : "/api/ingestion-jobs");
   },
@@ -355,10 +361,12 @@ export const api = {
     return request<SourceItem[]>(query ? `/api/code-repositories?${query}` : "/api/code-repositories");
   },
   getCodeRepository: (sourceId: number) => request<SourceItem>(`/api/code-repositories/${sourceId}`),
-  listSources: (spaceId?: number, sourceType?: string) => {
+  listSources: (spaceId?: number, sourceType?: string, page = 0, pageSize = 50) => {
     const params = new URLSearchParams();
     if (spaceId) params.set("space_id", String(spaceId));
     if (sourceType) params.set("source_type", sourceType);
+    params.set("limit", String(pageSize));
+    params.set("offset", String(page * pageSize));
     const query = params.toString();
     return request<SourceItem[]>(query ? `/api/media/sources?${query}` : "/api/media/sources");
   },
@@ -385,10 +393,18 @@ export const api = {
     request<ErrorArchive>(`/api/errors/${archiveId}`, { method: "PATCH", body: JSON.stringify(payload) }),
   ask: (payload: { space_id: number; question: string; answer_mode: AnswerMode }) =>
     request<ChatResponse>("/api/chat/ask", { method: "POST", body: JSON.stringify(payload) }),
-  history: (spaceId?: number) => request<QALog[]>(spaceId ? `/api/chat/history?space_id=${spaceId}` : "/api/chat/history"),
+  history: (spaceId?: number, page = 0, pageSize = 50) => {
+    const params = new URLSearchParams({ limit: String(pageSize), offset: String(page * pageSize) });
+    if (spaceId) params.set("space_id", String(spaceId));
+    return request<QALog[]>(`/api/chat/history?${params.toString()}`);
+  },
   createChatSession: (payload: { space_id: number; title?: string; answer_mode?: AnswerMode }) =>
     request<ChatSession>("/api/chat/sessions", { method: "POST", body: JSON.stringify(payload) }),
-  listChatSessions: (spaceId?: number) => request<ChatSession[]>(spaceId ? `/api/chat/sessions?space_id=${spaceId}` : "/api/chat/sessions"),
+  listChatSessions: (spaceId?: number, page = 0, pageSize = 50) => {
+    const params = new URLSearchParams({ limit: String(pageSize), offset: String(page * pageSize) });
+    if (spaceId) params.set("space_id", String(spaceId));
+    return request<ChatSession[]>(`/api/chat/sessions?${params.toString()}`);
+  },
   getChatSession: (id: number) => request<ChatSession>(`/api/chat/sessions/${id}`),
   askInSession: (sessionId: number, payload: { question: string; answer_mode?: AnswerMode }) =>
     request<ChatResponse>(`/api/chat/sessions/${sessionId}/messages`, { method: "POST", body: JSON.stringify(payload) }),

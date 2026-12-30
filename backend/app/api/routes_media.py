@@ -1,6 +1,7 @@
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -79,9 +80,11 @@ def upload_video(
 def list_sources(
     space_id: int | None = None,
     source_type: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=200, description="每页返回数量")] = 50,
+    offset: Annotated[int, Query(ge=0, description="跳过数量")] = 0,
     db: Session = Depends(get_db),
 ) -> list[Source]:
-    return media_service.list_sources(db=db, space_id=space_id, source_type=source_type)
+    return media_service.list_sources(db=db, space_id=space_id, source_type=source_type, limit=limit, offset=offset)
 
 
 @router.get("/sources/{source_id}", response_model=SourceDetail)

@@ -299,11 +299,13 @@ class RAGService:
         response.qa_log_id = self._save_qa_log(db, space.id, question, answer_mode, response)
         return response
 
-    def list_history(self, db: Session, space_id: int | None = None) -> list[QALog]:
+    def list_history(
+        self, db: Session, space_id: int | None = None, limit: int = 50, offset: int = 0
+    ) -> list[QALog]:
         stmt = select(QALog).order_by(QALog.created_at.desc())
         if space_id is not None:
             stmt = stmt.where(QALog.space_id == space_id)
-        return list(db.scalars(stmt).all())
+        return list(db.scalars(stmt.offset(offset).limit(limit)).all())
 
     def _save_and_return_refusal(
         self,

@@ -1,6 +1,7 @@
 import json
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.errors import ServiceError
@@ -39,8 +40,13 @@ def ask_question(payload: ChatRequest, db: Session = Depends(get_db)) -> ChatRes
 
 
 @router.get("/history", response_model=list[QALogRead])
-def list_history(space_id: int | None = None, db: Session = Depends(get_db)) -> list[QALogRead]:
-    logs = rag_service.list_history(db=db, space_id=space_id)
+def list_history(
+    space_id: int | None = None,
+    limit: Annotated[int, Query(ge=1, le=200, description="每页返回数量")] = 50,
+    offset: Annotated[int, Query(ge=0, description="跳过数量")] = 0,
+    db: Session = Depends(get_db),
+) -> list[QALogRead]:
+    logs = rag_service.list_history(db=db, space_id=space_id, limit=limit, offset=offset)
     return [
         QALogRead(
             id=log.id,
@@ -70,8 +76,13 @@ def create_session(payload: ChatSessionCreate, db: Session = Depends(get_db)) ->
 
 
 @router.get("/sessions", response_model=list[ChatSessionRead])
-def list_sessions(space_id: int | None = None, db: Session = Depends(get_db)) -> list[ChatSessionRead]:
-    return chat_session_service.list_sessions(db, space_id=space_id)
+def list_sessions(
+    space_id: int | None = None,
+    limit: Annotated[int, Query(ge=1, le=200, description="每页返回数量")] = 50,
+    offset: Annotated[int, Query(ge=0, description="跳过数量")] = 0,
+    db: Session = Depends(get_db),
+) -> list[ChatSessionRead]:
+    return chat_session_service.list_sessions(db, space_id=space_id, limit=limit, offset=offset)
 
 
 @router.get("/sessions/{session_id}", response_model=ChatSessionRead)

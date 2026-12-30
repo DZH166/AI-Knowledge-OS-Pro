@@ -1213,7 +1213,12 @@ class MediaService:
             raise
 
     def list_sources(
-        self, db: Session, space_id: int | None = None, source_type: str | None = None
+        self,
+        db: Session,
+        space_id: int | None = None,
+        source_type: str | None = None,
+        limit: int = 50,
+        offset: int = 0,
     ) -> list[Source]:
         stmt = (
             select(Source)
@@ -1233,7 +1238,7 @@ class MediaService:
             stmt = stmt.where(Source.space_id == space_id)
         if source_type is not None:
             stmt = stmt.where(Source.source_type == source_type)
-        return list(db.scalars(stmt).all())
+        return list(db.scalars(stmt.offset(offset).limit(limit)).all())
 
     def get_source(self, db: Session, source_id: int) -> Source:
         source = db.scalar(
