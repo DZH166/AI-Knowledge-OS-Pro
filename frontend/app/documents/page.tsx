@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { RefreshCw, Tags, Trash2, UploadCloud } from "lucide-react";
 
@@ -17,12 +17,14 @@ export default function DocumentsPage() {
   const [message, setMessage] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [tagInput, setTagInput] = useState("");
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
 
-  async function load() {
+  const load = useCallback(async () => {
     setError("");
-    try { setDocuments(await api.listDocuments()); } catch (exc) { setError(exc instanceof Error ? exc.message : "加载失败"); }
-  }
-  useEffect(() => { load(); }, []);
+    try { setDocuments(await api.listDocuments(undefined, page, pageSize)); } catch (exc) { setError(exc instanceof Error ? exc.message : "加载失败"); }
+  }, [page]);
+  useEffect(() => { load(); }, [load]);
 
   const filtered = useMemo(() => documents.filter((document) => {
     const matchesQuery = [document.original_filename, document.title, document.summary, document.tags.join(" ")].join(" ").toLowerCase().includes(query.toLowerCase());
@@ -101,6 +103,15 @@ export default function DocumentsPage() {
               ))}
             </tbody>
           </table>
+        )}
+        {documents.length > 0 && (
+          <div className="row between wrap">
+            <span className="muted">第 {page + 1} 页 · 当前页 {documents.length} 份文档</span>
+            <div className="row">
+              <button className="button secondary small" disabled={page === 0} onClick={() => setPage((current) => Math.max(0, current - 1))} type="button">上一页</button>
+              <button className="button secondary small" disabled={documents.length < pageSize} onClick={() => setPage((current) => current + 1)} type="button">{documents.length < pageSize ? "已到末页" : "下一页"}</button>
+            </div>
+          </div>
         )}
       </section>
     </div>

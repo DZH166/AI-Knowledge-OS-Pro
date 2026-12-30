@@ -28,13 +28,15 @@ export default function MediaLibraryPage() {
   const [query, setQuery] = useState("");
   const [spaceId, setSpaceId] = useState(0);
   const [sourceType, setSourceType] = useState("");
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
     setError("");
     try {
       const [sourceData, spaceData] = await Promise.all([
-        api.listSources(spaceId || undefined, sourceType || undefined),
+        api.listSources(spaceId || undefined, sourceType || undefined, page, pageSize),
         api.listSpaces()
       ]);
       setSources(sourceData);
@@ -42,7 +44,7 @@ export default function MediaLibraryPage() {
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : "媒体资料加载失败");
     }
-  }, [spaceId, sourceType]);
+  }, [spaceId, sourceType, page]);
 
   useEffect(() => {
     load();
@@ -180,6 +182,15 @@ export default function MediaLibraryPage() {
                 </Link>
               );
             })}
+          </div>
+        )}
+        {sources.length > 0 && (
+          <div className="row between wrap">
+            <span className="muted">第 {page + 1} 页 · 当前页 {sources.length} 条媒体资料</span>
+            <div className="row">
+              <button className="button secondary small" disabled={page === 0} onClick={() => setPage((current) => Math.max(0, current - 1))} type="button">上一页</button>
+              <button className="button secondary small" disabled={sources.length < pageSize} onClick={() => setPage((current) => current + 1)} type="button">{sources.length < pageSize ? "已到末页" : "下一页"}</button>
+            </div>
           </div>
         )}
       </section>
