@@ -51,6 +51,29 @@ def test_settings_load_without_cors_override(monkeypatch: pytest.MonkeyPatch) ->
     assert settings.backend_cors_origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
 
 
+def test_allowed_hosts_support_comma_separated_local_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BACKEND_ALLOWED_HOSTS", " localhost, 127.0.0.1, [::1] , testserver ")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.backend_allowed_hosts == ["localhost", "127.0.0.1", "[::1]", "testserver"]
+
+
+def test_allowed_hosts_support_json_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BACKEND_ALLOWED_HOSTS", json.dumps(["localhost", "research.local"]))
+
+    settings = Settings(_env_file=None)
+
+    assert settings.backend_allowed_hosts == ["localhost", "research.local"]
+
+
+def test_invalid_allowed_hosts_json_fails_with_explicit_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BACKEND_ALLOWED_HOSTS", "[not-json")
+
+    with pytest.raises(ValidationError, match="comma-separated list or a JSON array"):
+        Settings(_env_file=None)
+
+
 def test_gateway_configuration_is_available_without_exposing_a_secret(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AI_GATEWAY_BASE_URL", "https://gateway.example/v1")
     monkeypatch.setenv("AI_GATEWAY_API_KEY", "gateway-test-key")

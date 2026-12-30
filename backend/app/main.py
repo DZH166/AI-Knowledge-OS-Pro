@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi import HTTPException, Request
 
 from app.api.router import api_router
@@ -30,6 +31,10 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=settings.backend_allowed_hosts,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.backend_cors_origins,

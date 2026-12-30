@@ -122,6 +122,10 @@ python scripts/release.py --version V4.8 --dry-run
 
 The dry run reports included/excluded files and checks that forbidden content such as `.env`, databases, uploads, logs, `node_modules`, `.next`, caches and release artifacts are excluded.
 
+## Local network boundary
+
+The API defaults to loopback hosts (`localhost`, `127.0.0.1` and `::1`) and rejects other `Host` headers. The frontend also sends baseline security headers that prevent framing, MIME sniffing and unnecessary browser permissions. If you intentionally place the app behind a reverse proxy or use another local hostname, set `BACKEND_ALLOWED_HOSTS` explicitly in the local environment. This is a boundary for a personal workstation, not a replacement for authentication when sharing the app with other users.
+
 For a generated V4.8 archive:
 
 ```powershell

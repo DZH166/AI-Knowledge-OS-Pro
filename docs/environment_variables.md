@@ -27,6 +27,7 @@ Never commit real environment values. `.env`, `backend/.env`, `frontend/.env.loc
 | --- | --- | --- |
 | `LLM_PROVIDER` | Implemented provider boundary | Selects LLM provider where supported. |
 | `AI_GATEWAY_BASE_URL` | Optional shared gateway | OpenAI-compatible gateway URL shared by LLM, Embedding, OCR and transcription. Required for keyless gateway mode. |
+| `BACKEND_ALLOWED_HOSTS` | Local host allowlist | Comma-separated hosts accepted by the API. Defaults to `localhost,127.0.0.1,[::1],testserver`. Expand only when a trusted reverse proxy or local hostname is intentionally used. |
 | `AI_GATEWAY_API_KEY` | Optional application credential | Leave blank when the gateway authenticates outside the application. Blank means no `Authorization` header is sent. |
 | `LLM_API_KEY` | Optional override | Overrides the shared gateway key for real generated answers when the selected gateway requires application authentication. |
 | `EMBEDDING_PROVIDER` | Implemented provider boundary | Selects embedding provider where supported. |

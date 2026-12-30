@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     backend_cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
+    # Loopback-only by default. ``testserver`` is used by FastAPI's in-process
+    # TestClient and does not expose the application on a network.
+    backend_allowed_hosts: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["localhost", "127.0.0.1", "[::1]", "testserver"]
+    )
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'data' / 'knowledge_os.db').as_posix()}"
     upload_dir: Path = BACKEND_DIR / "storage" / "uploads"
     max_upload_size_mb: int = 25
@@ -129,6 +134,24 @@ class Settings(BaseSettings):
                     raise ValueError("BACKEND_CORS_ORIGINS JSON value must be an array")
                 return [str(origin).strip() for origin in decoded if str(origin).strip()]
             return [origin.strip() for origin in raw.split(",") if origin.strip()]
+        return value
+
+    @field_validator("backend_allowed_hosts", mode="before")
+    @classmethod
+    def split_allowed_hosts(cls, value: str | list[str]) -> list[str]:
+        if isinstance(value, str):
+            raw = value.strip()
+            if raw.startswith("["):
+                try:
+                    decoded = json.loads(raw)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(
+                        "BACKEND_ALLOWED_HOSTS must be a comma-separated list or a JSON array of hosts"
+                    ) from exc
+                if not isinstance(decoded, list):
+                    raise ValueError("BACKEND_ALLOWED_HOSTS JSON value must be an array")
+                return [str(host).strip() for host in decoded if str(host).strip()]
+            return [host.strip() for host in raw.split(",") if host.strip()]
         return value
 
     @property
