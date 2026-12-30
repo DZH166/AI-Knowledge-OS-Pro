@@ -12,6 +12,8 @@ const activeStatuses = new Set(["queued", "claimed", "running", "cancelling", "r
 
 export default function TasksPage() {
   const [jobs, setJobs] = useState<IngestionJob[]>([]);
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
   const [events, setEvents] = useState<Record<number, JobEvent[]>>({});
   const [selectedJobId, setSelectedJobId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
@@ -28,16 +30,16 @@ export default function TasksPage() {
     setError("");
     if (showRefresh) setRefreshing(true);
     try {
-      const data = await api.listIngestionJobs();
+      const data = await api.listIngestionJobs(undefined, undefined, page, pageSize);
       setJobs(data);
-      setSelectedJobId((current) => current || data[0]?.id || null);
+      setSelectedJobId((current) => (current && data.some((job) => job.id === current) ? current : data[0]?.id || null));
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : "无法加载任务列表。");
     } finally {
       setLoading(false);
       if (showRefresh) setRefreshing(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     load();
@@ -292,6 +294,19 @@ export default function TasksPage() {
                 </section>
               </aside>
             )}
+          </div>
+        )}
+        {!loading && jobs.length > 0 && (
+          <div className="row between wrap">
+            <span className="muted">第 {page + 1} 页 · 已加载 {jobs.length} 条任务</span>
+            <div className="row">
+              <button className="button secondary small" disabled={page === 0 || refreshing} onClick={() => setPage((current) => Math.max(0, current - 1))} type="button">
+                上一页
+              </button>
+              <button className="button secondary small" disabled={jobs.length < pageSize || refreshing} onClick={() => setPage((current) => current + 1)} type="button">
+                {jobs.length < pageSize ? "已到末页" : "下一页"}
+              </button>
+            </div>
           </div>
         )}
       </section>
