@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, PageHeader, SearchInput, StatusBadge } from "@/
 import { api, formatDate, formatDuration, formatFileSize } from "@/services/api";
 import type { KnowledgeSpace, SourceItem } from "@/types/api";
 import { sourceTypeLabel } from "@/components/evidence-agent/source-presenter";
+import { sourceReadyForResearch } from "./media-readiness";
 
 function readMetadata(source: SourceItem): Record<string, unknown> {
   try {
@@ -17,7 +18,6 @@ function readMetadata(source: SourceItem): Record<string, unknown> {
     return {};
   }
 }
-
 function metadataText(value: unknown, fallback = "未记录") {
   return typeof value === "string" && value.trim() ? value : fallback;
 }
@@ -28,6 +28,7 @@ export default function MediaLibraryPage() {
   const [query, setQuery] = useState("");
   const [spaceId, setSpaceId] = useState(0);
   const [sourceType, setSourceType] = useState("");
+  const [readiness, setReadiness] = useState<"all" | "ready" | "attention">("all");
   const [page, setPage] = useState(0);
   const pageSize = 50;
   const [error, setError] = useState("");
@@ -52,9 +53,12 @@ export default function MediaLibraryPage() {
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase();
-    if (!keyword) return sources;
-    return sources.filter((source) =>
-      [
+    return sources.filter((source) => {
+      const ready = sourceReadyForResearch(source);
+      if (readiness === "ready" && !ready) return false;
+      if (readiness === "attention" && ready) return false;
+      if (!keyword) return true;
+      return [
         source.title,
         source.original_filename,
         source.source_type,
@@ -63,13 +67,15 @@ export default function MediaLibraryPage() {
       ]
         .join(" ")
         .toLowerCase()
-        .includes(keyword)
-    );
-  }, [query, sources]);
+        .includes(keyword);
+    });
+  }, [query, readiness, sources]);
 
   const imageCount = sources.filter((source) => source.source_type === "image").length;
   const audioCount = sources.filter((source) => source.source_type === "audio").length;
   const videoCount = sources.filter((source) => source.source_type === "video").length;
+  const researchReadyCount = sources.filter(sourceReadyForResearch).length;
+  const attentionCount = sources.length - researchReadyCount;
   const totalSize = sources.reduce((sum, source) => sum + source.file_size, 0);
 
   return (
@@ -114,11 +120,17 @@ export default function MediaLibraryPage() {
           <span className="muted">视频资料</span>
           <p className="stat-value">{videoCount}</p>
         </article>
+        <article className="card">
+          <span className="muted">可用于研究</span>
+          <p className="stat-value">{researchReadyCount}</p>
+          <small className="muted">已完成版本和索引</small>
+        </article>
       </section>
       <section className="grid cols-1">
         <article className="card">
           <span className="muted">累计大小</span>
           <p className="stat-value">{formatFileSize(totalSize)}</p>
+          <small className="muted">{attentionCount} 条资料需要继续处理</small>
         </article>
       </section>
       <section className="panel stack">
@@ -139,9 +151,14 @@ export default function MediaLibraryPage() {
               <option value="audio">音频</option>
               <option value="video">视频</option>
             </select>
+            <select aria-label="资料可用状态" className="select" onChange={(event) => setReadiness(event.target.value as typeof readiness)} style={{ maxWidth: 170 }} value={readiness}>
+              <option value="all">全部可用状态</option>
+              <option value="ready">可直接研究</option>
+              <option value="attention">需要继续处理</option>
+            </select>
           </div>
         </div>
-        <p className="muted">当前筛选：{sourceType ? sourceTypeLabel(sourceType) : "全部媒体类型"} · {spaceId ? "已限定知识库" : "全部知识库"}</p>
+        <p className="muted">当前筛选：{sourceType ? sourceTypeLabel(sourceType) : "全部媒体类型"} · {spaceId ? "已限定知识库" : "全部知识库"} · {readiness === "ready" ? "只看可直接研究" : readiness === "attention" ? "只看需要继续处理" : "全部可用状态"}</p>
         {filtered.length === 0 ? (
           <EmptyState
             action={
