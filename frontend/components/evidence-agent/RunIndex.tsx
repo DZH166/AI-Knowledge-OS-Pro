@@ -94,6 +94,20 @@ export function RunIndex() {
         <span>{filteredRuns.length ? `显示 ${number(filteredRuns.length)} 条记录` : "没有符合条件的记录"}</span>
       </section>}
 
+      {!loading && !error && runs.length > 0 && (
+        <section aria-label="运行记录提示" className={styles.indexGuide}>
+          <div className={styles.indexGuideMarker} data-attention={attentionCount > 0 ? "true" : "false"} aria-hidden="true">{attentionCount ? "!" : "✓"}</div>
+          <div>
+            <strong>{attentionCount ? `有 ${number(attentionCount)} 项研究需要你处理` : "当前没有待处理审批"}</strong>
+            <p>{attentionCount ? "先打开待处理项，确认研究范围或审批提案，再继续等待后台运行。" : artifactCount ? "可以从已有成果开始，逐条核对结论、来源版本和原文位置。" : "研究正在后台推进，稍后回来即可继续查看事件轨迹。"}</p>
+          </div>
+          <Link className={styles.secondaryAction} href={attentionCount ? "#run-list" : artifactCount ? "/artifacts" : "/workbench"}>
+            {attentionCount ? "处理待办" : artifactCount ? "查看成果" : "开始新研究"}
+            <ArrowRight aria-hidden="true" size={14} />
+          </Link>
+        </section>
+      )}
+
       {loading ? (
         <LoadingPlaceholder label={`正在加载${recording ? "本地演示" : "真实"}研究记录…`} />
       ) : error ? (
@@ -108,7 +122,7 @@ export function RunIndex() {
           </div>
         </section>
       ) : filteredRuns.length ? (
-        <section aria-label={recording ? "本地演示研究" : "生产运行"} className={styles.indexGrid}>
+        <section aria-label={recording ? "本地演示研究" : "生产运行"} className={styles.indexGrid} id="run-list">
           {filteredRuns.map((run) => (
             <article className={styles.indexCard} key={run.view.id}>
               <div className={styles.panelHeading}>

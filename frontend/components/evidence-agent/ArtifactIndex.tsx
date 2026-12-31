@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, FileCheck2, RotateCw, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, FileCheck2, Link2, RotateCw, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -24,6 +24,7 @@ export function ArtifactIndex() {
   const [sourceId, setSourceId] = useState<number | undefined>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const kindCount = new Set(artifacts.map((artifact) => artifact.kind)).size;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,6 +98,30 @@ export function ArtifactIndex() {
       )}
 
       <ProductTermHelp terms={["artifact", "run", "revision"]} />
+
+      {!loading && !error && artifacts.length > 0 && (
+        <>
+          <section aria-label="成果概览" className={styles.catalogOverview}>
+            <div><span>已发布成果</span><strong>{artifacts.length}</strong><small>当前可回看</small></div>
+            <div><span>成果类型</span><strong>{kindCount}</strong><small>研究报告与对比报告</small></div>
+            <div><span>核对顺序</span><strong>3 步</strong><small>结论、证据、版本</small></div>
+          </section>
+          <section aria-label="成果核对路径" className={styles.evidenceGuide}>
+            <div className={styles.evidenceGuideTitle}>
+              <CheckCircle2 aria-hidden="true" size={17} />
+              <strong>建议的核对顺序</strong>
+            </div>
+            <ol>
+              <li><span>01</span><div><strong>先看结论</strong><small>确认回答是否真的解决了研究目标。</small></div></li>
+              <li><span>02</span><div><strong>再看证据</strong><small>打开引用，检查来源和原文片段。</small></div></li>
+              <li><span>03</span><div><strong>最后看版本</strong><small>确认引用的是哪一版资料，避免旧内容混入。</small></div></li>
+            </ol>
+            <Link className={styles.quietAction} href={sourceId ? `/library?source_id=${sourceId}` : "/library"}>
+              <Link2 aria-hidden="true" size={14} /> 打开资料库核对版本
+            </Link>
+          </section>
+        </>
+      )}
 
       {loading ? (
         <LoadingPlaceholder label={`正在加载${recording ? "本地演示" : "真实"}成果…`} />

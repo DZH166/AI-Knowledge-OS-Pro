@@ -452,6 +452,23 @@
 .runFilters label { color: var(--text-soft); font-weight: 700; }
 .runFilters select { min-height: 36px; padding: 0 30px 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface-strong); color: var(--text); }
 .runFilters span { margin-left: auto; }
+.indexGuide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface-tint); }
+.indexGuideMarker { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); font-family: var(--font-mono); font-weight: 800; }
+.indexGuideMarker[data-attention="true"] { background: var(--gold-soft); color: var(--gold); }
+.indexGuide strong { color: var(--text-soft); font-size: 13px; }
+.indexGuide p { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.catalogOverview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); }
+.catalogOverview div { display: grid; gap: 5px; min-width: 0; padding: 14px 16px; background: var(--surface-strong); }
+.catalogOverview span, .catalogOverview small { color: var(--muted); font-size: 11px; }
+.catalogOverview strong { color: var(--text); font-family: var(--font-mono); font-size: 23px; line-height: 1; font-variant-numeric: tabular-nums; }
+.evidenceGuide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-tint); }
+.evidenceGuideTitle { display: flex; align-items: center; gap: 8px; color: var(--accent-dark); white-space: nowrap; }
+.evidenceGuide ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.evidenceGuide li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; min-width: 0; }
+.evidenceGuide li > span { color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.evidenceGuide li div { display: grid; gap: 2px; min-width: 0; }
+.evidenceGuide li strong { color: var(--text-soft); font-size: 12px; }
+.evidenceGuide li small { color: var(--muted); font-size: 11px; line-height: 1.45; }
 .runNextStep { margin: 0; padding: 9px 10px; border-left: 2px solid var(--accent); background: var(--surface-soft); color: var(--text-soft); font-size: 12px; line-height: 1.5; }
 .emptyCard { display: grid; place-items: center; min-height: 240px; padding: 28px; text-align: center; }
 .emptyCard > div { display: grid; justify-items: center; gap: 10px; max-width: 480px; }
@@ -575,6 +592,9 @@
   .sourceCatalog[data-view="list"] .indexCardFooter { align-items: flex-start; }
   .fieldGrid, .fieldGrid:has(> :nth-child(2):last-child), .indexGrid, .sourceCatalog, .catalogToolbar { grid-template-columns: 1fr; }
   .secondaryAction { width: 100%; }
+  .indexGuide, .evidenceGuide { grid-template-columns: auto minmax(0, 1fr); }
+  .indexGuide .secondaryAction, .evidenceGuide > .quietAction { grid-column: 2; justify-self: start; width: fit-content; }
+  .evidenceGuide ol { grid-column: 1 / -1; }
   .inspectorPanel { grid-column: auto; }
 }
 
@@ -592,6 +612,8 @@
   .workflowSteps li { border-left: 0; border-top: 1px solid var(--line); padding: 10px 4px 4px; }
   .workflowSteps li::after { display: none; }
   .runOverview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalogOverview { grid-template-columns: 1fr; }
+  .evidenceGuide ol { grid-template-columns: 1fr; gap: 9px; }
   .artifactSummary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .runFilters span { width: 100%; margin-left: 0; }
   .journeyPanel[data-enabled="false"] .journeyIntro { flex-direction: row; align-items: center; gap: 12px; }
