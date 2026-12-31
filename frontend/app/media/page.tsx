@@ -103,7 +103,7 @@ export default function MediaLibraryPage() {
           <div className="card stack"><strong>再进入研究</strong><span className="muted">建立有效版本后，媒体内容才能作为可回溯证据使用。</span></div>
         </div>
       </section>
-      <section className="grid cols-4">
+      <section className="grid cols-5">
         <article className="card">
           <span className="muted">资料来源</span>
           <p className="stat-value">{sources.length}</p>
