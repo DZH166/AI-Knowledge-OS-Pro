@@ -498,6 +498,14 @@
 .catalogStat { display: flex; align-items: center; gap: 14px; padding: 0; }
 .catalogStat span { color: var(--muted); font-size: 12px; font-weight: 750; }
 .catalogStat strong { color: var(--text); font-family: var(--font-mono); font-size: 22px; font-variant-numeric: tabular-nums; }
+.libraryGuide { display: grid; grid-template-columns: minmax(260px, 1.3fr) minmax(220px, 1fr) auto; align-items: center; gap: 18px; padding: 14px 16px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface-tint); }
+.libraryGuideIntro { display: flex; align-items: flex-start; gap: 10px; min-width: 0; color: var(--accent-dark); }
+.libraryGuideIntro div { display: grid; gap: 3px; min-width: 0; }
+.libraryGuideIntro strong { color: var(--text-soft); font-size: 13px; }
+.libraryGuideIntro span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.libraryGuideSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.libraryGuideSteps span { display: grid; gap: 2px; color: var(--muted); font-size: 11px; }
+.libraryGuideSteps b { color: var(--accent-dark); font-family: var(--font-mono); font-size: 10px; }
 .catalogToolbar { display: grid; grid-template-columns: minmax(220px, 1.5fr) minmax(160px, 0.8fr) minmax(140px, 0.65fr); gap: 12px; }
 .searchField { position: relative; }
 .searchField svg { position: absolute; top: 50%; left: 12px; color: var(--muted); pointer-events: none; transform: translateY(-50%); }
@@ -595,6 +603,9 @@
   .indexGuide, .evidenceGuide { grid-template-columns: auto minmax(0, 1fr); }
   .indexGuide .secondaryAction, .evidenceGuide > .quietAction { grid-column: 2; justify-self: start; width: fit-content; }
   .evidenceGuide ol { grid-column: 1 / -1; }
+  .libraryGuide { grid-template-columns: minmax(0, 1fr) auto; }
+  .libraryGuide > .quietAction { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .libraryGuideSteps { grid-column: 1; }
   .inspectorPanel { grid-column: auto; }
 }
 
@@ -631,6 +642,9 @@
   .formSubmitRow .primaryAction { width: 100%; }
   .actionRow > * { width: 100%; }
   .libraryStats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .libraryGuide { grid-template-columns: 1fr; gap: 12px; }
+  .libraryGuide > .quietAction, .libraryGuideSteps { grid-column: auto; grid-row: auto; }
+  .libraryGuide > .quietAction { justify-self: start; }
   .sourceFacts { grid-template-columns: 76px minmax(0, 1fr); gap: 6px 8px; }
   .sourceFacts dd { text-align: left; }
   .guardrailList { grid-template-columns: 1fr; gap: 16px; }

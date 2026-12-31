@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowRight,
   AudioLines,
+  BookOpenCheck,
   Code2,
   Database,
   FileText,
@@ -178,6 +179,24 @@ function LibraryCatalogContent() {
             <CatalogStat label="全部来源" value={sources.length} />
             <CatalogStat label="活跃版本" value={activeCount} />
             <CatalogStat label="可用于研究" value={indexedCount} />
+          </section>
+
+          <section aria-label="资料库使用建议" className={styles.libraryGuide}>
+            <div className={styles.libraryGuideIntro}>
+              <BookOpenCheck aria-hidden="true" size={18} />
+              <div>
+                <strong>先确认资料状态，再开始研究</strong>
+                <span>只有有活跃版本并完成索引的来源，才会进入新的研究范围。</span>
+              </div>
+            </div>
+            <div className={styles.libraryGuideSteps}>
+              <span><b>01</b>选空间</span>
+              <span><b>02</b>看版本</span>
+              <span><b>03</b>查索引</span>
+            </div>
+            <Link className={styles.quietAction} href={recording ? "/workbench?demo=1" : "/upload"}>
+              {recording ? "回到研究" : "摄取新资料"} <ArrowRight aria-hidden="true" size={14} />
+            </Link>
           </section>
 
           {!recording && <StorageHealthPanel />}

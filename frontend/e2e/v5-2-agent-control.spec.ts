@@ -3,7 +3,10 @@ import { expect, test, type APIRequestContext } from "@playwright/test";
 
 test.describe("V5.2 Agent evaluation and control center", () => {
   test("runs two fixed evaluations through Redis/RQ, opens detail, and compares stable snapshots", async ({ page, request }) => {
-    test.setTimeout(180_000);
+    // The fixed evaluator is intentionally isolated and can take close to a
+    // minute per run on a cold Windows worker. Two sequential evaluations
+    // need room for queue scheduling and database startup under a full suite.
+    test.setTimeout(360_000);
     const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL;
     expect(apiBase, "strict V5.2 E2E must expose the backend origin").toBeTruthy();
 
@@ -143,7 +146,7 @@ async function startAndWaitEvaluation(request: APIRequestContext, apiBase: strin
     if (!current.ok()) return `http-${current.status()}`;
     detail = (await current.json()).data;
     return detail?.summary?.status;
-  }, { timeout: 90_000, intervals: [250, 500, 1000] }).toBe("passed");
+  }, { timeout: 180_000, intervals: [250, 500, 1000] }).toBe("passed");
   return detail!;
 }
 
