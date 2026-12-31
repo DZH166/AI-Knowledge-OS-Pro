@@ -176,6 +176,7 @@ export default function MediaLibraryPage() {
               const metadata = readMetadata(source);
               const capability = metadataText(metadata.capability_note, "已保存来源记录。");
               const PreviewIcon = source.source_type === "video" ? Video : source.source_type === "audio" ? AudioLines : ImageIcon;
+              const readyForResearch = sourceReadyForResearch(source);
               return (
                 <Link className="media-card" href={`/media/sources/${source.id}`} key={source.id}>
                   <div className="media-card-preview">
@@ -189,6 +190,7 @@ export default function MediaLibraryPage() {
                     <span className="muted">{source.original_filename || "未记录文件名"}</span>
                     <div className="status-line">
                       <span className="pill gray">{sourceTypeLabel(source.source_type)}</span>
+                      <span className={readyForResearch ? "pill" : "pill gold"}>{readyForResearch ? "可直接研究" : "需要继续处理"}</span>
                       {source.width && source.height ? <span className="pill gray">{source.width} x {source.height}</span> : null}
                       {source.duration_ms ? <span className="pill gray">{formatDuration(source.duration_ms)}</span> : null}
                       <span className="pill gray">{formatFileSize(source.file_size)}</span>
